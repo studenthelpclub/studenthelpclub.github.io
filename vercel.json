@@ -1,4 +1,4 @@
-{
+{ "outputDirectory": ".", "buildCommand": "sed -i 's#https://www[.]shctools[.]in/#https://shctools.in/#g; s#https://tools[.]studenthelpclub[.]in/#https://shctools.in/#g' *.html && sed -i '/rel=.canonical./s#shctools[.]in/pdf-merge[.]html#shctools.in/pdf-resize.html#' pdf-resize.html && sed -i '/rel=.canonical./s#shctools[.]in/index[.]html#shctools.in/#' index.html",
   "headers": [
     {
       "source": "/(.*)",
