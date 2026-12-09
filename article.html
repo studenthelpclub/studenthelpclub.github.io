@@ -237,6 +237,14 @@
                 querySnapshot.forEach((doc) => {
                     const data = doc.data();
                     document.title = data.title + " | SHC Guides";
+                    const plainDesc = (data.content || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 155);
+                    const setMeta = (sel, attr, val) => { let m = document.head.querySelector(sel); if(!m){ m = document.createElement('meta'); m.setAttribute(attr.split('=')[0], attr.split('=')[1]); document.head.appendChild(m);} m.setAttribute('content', val); };
+                    setMeta('meta[name="description"]', 'name=description', plainDesc);
+                    setMeta('meta[property="og:title"]', 'property=og:title', data.title);
+                    setMeta('meta[property="og:description"]', 'property=og:description', plainDesc);
+                    let canon = document.head.querySelector('link[rel="canonical"]');
+                    if(!canon){ canon = document.createElement('link'); canon.rel = 'canonical'; document.head.appendChild(canon); }
+                    canon.href = 'https://shctools.in/article.html?post=' + slug;
                     
                     // 🔥 PRO FIX: CSS Background Image trick & Logo Hata Diya 🔥
                     let coverHtml = '';
