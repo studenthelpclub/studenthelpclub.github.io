@@ -1,23 +1,189 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": false,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/about_us.html",
+      "destination": "/about.html",
+      "permanent": true
+    },
+    {
+      "source": "/blog.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/image-resize.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/word-counter.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/age-calculator.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/percentage-calculator.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/pan-service.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-resizer.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/image-background-remover.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/resume-builder.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/image-enhancer.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/instant-image-enhancer.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-color-inverter.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-merge.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-split.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-to-image.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/image-to-pdf.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/photo-signature-joiner.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/photo-and-signature-joiner.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-to-img.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/img-to-pdf.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-resize.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-invert.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/enhance.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/image-bg-remover.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/photo-signature-merge.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/admin.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/article.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/rtps.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/disclaimer.html",
+      "destination": "/terms.html",
+      "permanent": true
+    },
+    {
+      "source": "/sitemap1.xml",
+      "destination": "/sitemap.xml",
+      "permanent": true
+    },
+    {
+      "source": "/sitemap2.xml",
+      "destination": "/sitemap.xml",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
         {
-          "key": "Content-Security-Policy",
-          "value": "default-src 'self' https: data: 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; img-src 'self' data: blob: https:;"
-        },
-        {
           "key": "X-Content-Type-Options",
           "value": "nosniff"
         },
         {
-          "key": "X-Frame-Options",
-          "value": "DENY"
-        },
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    },
+    {
+      "source": "/(style.css|app.js)",
+      "headers": [
         {
-          "key": "X-XSS-Protection",
-          "value": "1; mode=block"
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
         }
       ]
     }

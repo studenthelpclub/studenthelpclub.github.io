@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overtime Pay Calculator: Time-and-a-Half & Double Time | SHC Tools</title>
+<meta name="description" content="Free overtime calculator for US and Canada workers: regular pay, time-and-a-half or double-time overtime pay, and weekly or biweekly gross pay in USD or CAD.">
+<link rel="canonical" href="https://shctools.in/overtime-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SHC Tools">
+<meta property="og:title" content="Overtime Pay Calculator: Time-and-a-Half & Double Time | SHC Tools">
+<meta property="og:description" content="Free overtime calculator for US and Canada workers: regular pay, time-and-a-half or double-time overtime pay, and weekly or biweekly gross pay in USD or CAD.">
+<meta property="og:url" content="https://shctools.in/overtime-calculator.html">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0b3b5e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3b5e'/%3E%3Ctext x='32' y='41' font-family='Arial' font-size='20' font-weight='bold' fill='white' text-anchor='middle'%3ESHC%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://shctools.in/"}, {"@type": "ListItem", "position": 2, "name": "Overtime Calculator", "item": "https://shctools.in/overtime-calculator.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap header-in">
+<a class="brand" href="index.html" aria-label="SHC Tools home"><span class="logo" aria-hidden="true">SHC</span><span><strong>SHC Tools</strong><small>Shift Hours Calculator</small></span></a>
+<nav aria-label="Main navigation"><a href="index.html">Home</a><a href="time-card-calculator.html">Time Card</a><a href="overtime-calculator.html" aria-current="page">Overtime</a><a href="hourly-to-salary-calculator.html">Hourly to Salary</a><a href="salary-to-hourly-calculator.html">Salary to Hourly</a><a href="pto-payout-calculator.html">PTO Payout</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav></div></header>
+<main id="main" class="wrap">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">›</span> <span aria-current="page">Overtime Calculator</span></nav>
+<section class="hero compact"><h1>Overtime Pay Calculator: Time-and-a-Half &amp; Double Time</h1>
+<p class="lead">Enter your regular hours, overtime hours, and hourly rate to see regular pay, overtime pay, and total gross pay for a weekly or biweekly period.</p>
+<p class="updated">Last updated: December 30, 2026</p></section>
+<section class="calculator" data-calc="overtime" aria-label="Your result">
+<form class="calc-form" novalidate><div class="form-grid"><div class="field"><label for="currency">Currency</label>
+<select id="currency" name="currency"><option value="USD" selected>USD — US dollar</option><option value="CAD">CAD — Canadian dollar</option></select></div><div class="field"><label for="ot-rate">Hourly rate</label>
+<input id="ot-rate" name="ot-rate" type="number" inputmode="decimal" min="0" step="0.01" value="20"></div>
+<div class="field"><label for="ot-regular">Regular hours (per week)</label>
+<input id="ot-regular" name="ot-regular" type="number" inputmode="decimal" min="0" step="0.25" value="40"></div>
+<div class="field"><label for="ot-hours">Overtime hours (per week)</label>
+<input id="ot-hours" name="ot-hours" type="number" inputmode="decimal" min="0" step="0.25" value="5"></div>
+<div class="field"><label for="ot-multiplier">Overtime multiplier</label>
+<select id="ot-multiplier"><option value="1.5" selected>1.5× — time-and-a-half</option><option value="2">2× — double time</option><option value="custom">Custom multiplier</option></select></div>
+<div class="field"><label for="ot-custom">Custom multiplier</label>
+<input id="ot-custom" name="ot-custom" type="number" inputmode="decimal" min="1" step="0.05" value="1.75" aria-describedby="ot-custom-help"><small id="ot-custom-help">Only used if you choose “Custom multiplier” above.</small></div>
+<div class="field"><label for="ot-period">Pay period</label>
+<select id="ot-period"><option value="1" selected>Weekly</option><option value="2">Biweekly (2 weeks, same hours each week)</option></select></div></div></form>
+<div class="result" aria-live="polite"><h2>Your result</h2><div class="result-body"></div></div>
+</section>
+<section class="section card"><h2>Worked example</h2>
+<p>At $20 an hour with 40 regular hours and 5 overtime hours at time-and-a-half: regular pay is 40 × $20 = $800. The overtime rate is $20 × 1.5 = $30, so overtime pay is 5 × $30 = $150. Total gross pay is <strong>$950</strong> for the week.</p></section>
+<section class="section"><h2>How overtime pay is calculated</h2>
+<p>Overtime rate = hourly rate × multiplier. Total gross pay = (regular hours × hourly rate) + (overtime hours × overtime rate). “Time-and-a-half” means a 1.5× multiplier; “double time” means 2×.</p>
+<p>Which hours count as overtime depends on where you work. The general federal rule in the US is overtime after 40 hours in a workweek for covered, non-exempt employees, but some states also require daily overtime. In Canada, most workers follow provincial or territorial rules, which also vary. Enter the hours your employer classifies as regular and overtime.</p></section>
+<section class="section card"><h2>Official sources to check</h2>
+<ul>
+<li>United States: <a href="https://www.dol.gov/general/topic/workhours/overtime" rel="noopener">U.S. Department of Labor — Overtime Pay</a>. Federal law generally requires covered, non-exempt employees to be paid at least 1.5 times their regular rate for hours over 40 in a workweek; some state rules are stricter.</li>
+<li>Canada: <a href="https://www.canada.ca/en/services/jobs/workplace/federal-labour-standards/work-hours.html" rel="noopener">Government of Canada — Hours of work in federally regulated workplaces</a>. Most Canadian workers are under provincial or territorial rules, so check your province or territory as well.</li>
+</ul><p class="muted">Last updated: December 30, 2026. Rules can change and exceptions apply.</p></section>
+<section class="section"><h2>Frequently asked questions</h2><details><summary>What is time-and-a-half on $20 an hour?</summary><p>It is $30 an hour: $20 × 1.5. Five overtime hours at that rate pay $150.</p></details><details><summary>What is double time?</summary><p>Double time pays twice your regular rate. On $20 an hour, the double-time rate is $40 an hour.</p></details><details><summary>How does the biweekly option work?</summary><p>It assumes the same regular and overtime hours in each of the two weeks and doubles the weekly total. If your two weeks differ, calculate each week separately and add them.</p></details><details><summary>Is overtime taxed at a higher rate?</summary><p>Overtime is generally taxed as regular income. Withholding on a larger paycheck can look higher, but this calculator shows gross pay before tax.</p></details></section>
+<section class="section"><h2>More free pay calculators</h2><div class="grid"><a class="tool-card" href="time-card-calculator.html"><h3>Time Card Calculator</h3><p>Clock in and out, subtract unpaid breaks, and see paid hours and gross pay.</p><span>Open calculator →</span></a><a class="tool-card" href="hourly-to-salary-calculator.html"><h3>Hourly to Salary Calculator</h3><p>Turn an hourly wage into weekly, biweekly, monthly, and yearly pay.</p><span>Open calculator →</span></a><a class="tool-card" href="salary-to-hourly-calculator.html"><h3>Salary to Hourly Calculator</h3><p>Turn a yearly salary into an hourly rate and per-period pay.</p><span>Open calculator →</span></a><a class="tool-card" href="pto-payout-calculator.html"><h3>PTO Payout Calculator</h3><p>Estimate the cash value of unused paid time off.</p><span>Open calculator →</span></a></div></section>
+</main>
+<footer class="site-footer"><div class="wrap footer-grid">
+<div><p class="footer-brand">SHC Tools — Shift Hours Calculator</p>
+<p>Free hourly pay calculators for workers in the United States and Canada. Calculations run in your browser; the numbers you enter are not sent to us or stored by this site.</p>
+<p class="muted">Last updated: December 30, 2026</p></div>
+<nav aria-label="Calculators"><h2>Calculators</h2><ul><li><a href="time-card-calculator.html">Time Card Calculator</a></li><li><a href="overtime-calculator.html">Overtime Calculator</a></li><li><a href="hourly-to-salary-calculator.html">Hourly to Salary Calculator</a></li><li><a href="salary-to-hourly-calculator.html">Salary to Hourly Calculator</a></li><li><a href="pto-payout-calculator.html">PTO Payout Calculator</a></li></ul></nav>
+<nav aria-label="Site information"><h2>Site</h2><ul>
+<li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li>
+<li><a href="privacy-policy.html">Privacy Policy</a></li><li><a href="terms.html">Terms of Use</a></li></ul></nav>
+</div><div class="wrap disclaimer"><p><strong>Disclaimer:</strong> Results are estimates for general information only and are not tax, legal, payroll, or financial advice. Overtime, paid time off, and payout rules vary by state, province, employer policy, and collective agreement. Check your pay stub and official sources for your situation.</p></div></footer>
+<script src="app.js" defer></script>
+</body>
+</html>

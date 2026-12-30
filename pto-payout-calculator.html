@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PTO Payout Calculator: Value of Unused PTO | SHC Tools</title>
+<meta name="description" content="Estimate the gross cash value of unused PTO or vacation hours in USD or CAD, with an optional withholding estimate clearly labelled as an estimate.">
+<link rel="canonical" href="https://shctools.in/pto-payout-calculator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SHC Tools">
+<meta property="og:title" content="PTO Payout Calculator: Value of Unused PTO | SHC Tools">
+<meta property="og:description" content="Estimate the gross cash value of unused PTO or vacation hours in USD or CAD, with an optional withholding estimate clearly labelled as an estimate.">
+<meta property="og:url" content="https://shctools.in/pto-payout-calculator.html">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#0b3b5e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3b5e'/%3E%3Ctext x='32' y='41' font-family='Arial' font-size='20' font-weight='bold' fill='white' text-anchor='middle'%3ESHC%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://shctools.in/"}, {"@type": "ListItem", "position": 2, "name": "PTO Payout Calculator", "item": "https://shctools.in/pto-payout-calculator.html"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap header-in">
+<a class="brand" href="index.html" aria-label="SHC Tools home"><span class="logo" aria-hidden="true">SHC</span><span><strong>SHC Tools</strong><small>Shift Hours Calculator</small></span></a>
+<nav aria-label="Main navigation"><a href="index.html">Home</a><a href="time-card-calculator.html">Time Card</a><a href="overtime-calculator.html">Overtime</a><a href="hourly-to-salary-calculator.html">Hourly to Salary</a><a href="salary-to-hourly-calculator.html">Salary to Hourly</a><a href="pto-payout-calculator.html" aria-current="page">PTO Payout</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav></div></header>
+<main id="main" class="wrap">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Home</a> <span aria-hidden="true">›</span> <span aria-current="page">PTO Payout Calculator</span></nav>
+<section class="hero compact"><h1>PTO Payout Calculator: Cash Value of Unused PTO</h1>
+<p class="lead">Estimate what unused paid time off is worth at your hourly rate, with an optional withholding estimate.</p>
+<p class="updated">Last updated: December 30, 2026</p></section>
+<section class="calculator" data-calc="pto" aria-label="Your result">
+<form class="calc-form" novalidate><div class="form-grid"><div class="field"><label for="currency">Currency</label>
+<select id="currency" name="currency"><option value="USD" selected>USD — US dollar</option><option value="CAD">CAD — Canadian dollar</option></select></div><div class="field"><label for="pto-hours">Unused PTO hours</label>
+<input id="pto-hours" name="pto-hours" type="number" inputmode="decimal" min="0" step="0.25" value="40"></div>
+<div class="field"><label for="pto-rate">Hourly rate</label>
+<input id="pto-rate" name="pto-rate" type="number" inputmode="decimal" min="0" step="0.01" value="20"></div>
+<div class="field"><label for="pto-withholding">Estimated withholding (%) — optional</label>
+<input id="pto-withholding" name="pto-withholding" type="number" inputmode="decimal" min="0" step="1" value="20" aria-describedby="pto-withholding-help"><small id="pto-withholding-help">Estimate only. Actual tax and deductions depend on your state or province and personal situation.</small></div></div></form>
+<div class="result" aria-live="polite"><h2>Your result</h2><div class="result-body"></div></div>
+</section>
+<section class="section card"><h2>Worked example</h2>
+<p>With 40 unused PTO hours at $20 an hour, the gross payout is 40 × $20 = <strong>$800</strong>. If withholding were 20%, that would be $160 withheld and an estimated <strong>$640</strong> paid out. The withholding figure is only an estimate.</p></section>
+<section class="section"><h2>Before you count on a payout</h2>
+<p>Whether unused PTO or vacation must be paid out when you leave a job depends on your state or province, your employer’s policy, and any collective agreement. Some places treat earned vacation as wages; others follow the employer’s written policy. Sick leave is often treated differently from vacation. Check your employee handbook and your state or provincial labour authority.</p></section>
+<section class="section card"><h2>Official sources to check</h2>
+<ul>
+<li>United States: <a href="https://www.dol.gov/general/topic/workhours/overtime" rel="noopener">U.S. Department of Labor — Overtime Pay</a>. Federal law generally requires covered, non-exempt employees to be paid at least 1.5 times their regular rate for hours over 40 in a workweek; some state rules are stricter.</li>
+<li>Canada: <a href="https://www.canada.ca/en/services/jobs/workplace/federal-labour-standards/work-hours.html" rel="noopener">Government of Canada — Hours of work in federally regulated workplaces</a>. Most Canadian workers are under provincial or territorial rules, so check your province or territory as well.</li>
+</ul><p class="muted">Last updated: December 30, 2026. Rules can change and exceptions apply.</p></section>
+<section class="section"><h2>Frequently asked questions</h2><details><summary>How is a PTO payout calculated?</summary><p>Gross payout = unused PTO hours × hourly rate. For salaried workers, first convert the salary to an hourly rate, then multiply by unused hours.</p></details><details><summary>Is a PTO payout taxed?</summary><p>Generally yes, it is paid as wages and subject to tax withholding and payroll deductions where they apply. The optional percentage here is a rough estimate, not a tax calculation.</p></details><details><summary>Does every employer have to pay out unused PTO?</summary><p>No. Rules vary by state, province, and employer policy. Some employers require payout of earned vacation; others have use-it-or-lose-it policies where allowed.</p></details><details><summary>What rate is used for the payout?</summary><p>Usually your current hourly rate, but policy or law in your area may specify a different basis. Check your handbook.</p></details></section>
+<section class="section"><h2>More free pay calculators</h2><div class="grid"><a class="tool-card" href="time-card-calculator.html"><h3>Time Card Calculator</h3><p>Clock in and out, subtract unpaid breaks, and see paid hours and gross pay.</p><span>Open calculator →</span></a><a class="tool-card" href="overtime-calculator.html"><h3>Overtime Calculator</h3><p>Time-and-a-half, double time, or a custom overtime rate.</p><span>Open calculator →</span></a><a class="tool-card" href="hourly-to-salary-calculator.html"><h3>Hourly to Salary Calculator</h3><p>Turn an hourly wage into weekly, biweekly, monthly, and yearly pay.</p><span>Open calculator →</span></a><a class="tool-card" href="salary-to-hourly-calculator.html"><h3>Salary to Hourly Calculator</h3><p>Turn a yearly salary into an hourly rate and per-period pay.</p><span>Open calculator →</span></a></div></section>
+</main>
+<footer class="site-footer"><div class="wrap footer-grid">
+<div><p class="footer-brand">SHC Tools — Shift Hours Calculator</p>
+<p>Free hourly pay calculators for workers in the United States and Canada. Calculations run in your browser; the numbers you enter are not sent to us or stored by this site.</p>
+<p class="muted">Last updated: December 30, 2026</p></div>
+<nav aria-label="Calculators"><h2>Calculators</h2><ul><li><a href="time-card-calculator.html">Time Card Calculator</a></li><li><a href="overtime-calculator.html">Overtime Calculator</a></li><li><a href="hourly-to-salary-calculator.html">Hourly to Salary Calculator</a></li><li><a href="salary-to-hourly-calculator.html">Salary to Hourly Calculator</a></li><li><a href="pto-payout-calculator.html">PTO Payout Calculator</a></li></ul></nav>
+<nav aria-label="Site information"><h2>Site</h2><ul>
+<li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li>
+<li><a href="privacy-policy.html">Privacy Policy</a></li><li><a href="terms.html">Terms of Use</a></li></ul></nav>
+</div><div class="wrap disclaimer"><p><strong>Disclaimer:</strong> Results are estimates for general information only and are not tax, legal, payroll, or financial advice. Overtime, paid time off, and payout rules vary by state, province, employer policy, and collective agreement. Check your pay stub and official sources for your situation.</p></div></footer>
+<script src="app.js" defer></script>
+</body>
+</html>
