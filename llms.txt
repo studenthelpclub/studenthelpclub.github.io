@@ -20,6 +20,12 @@
 - [Florida Paycheck Calculator](https://shctools.in/florida-paycheck-calculator): 2027 take-home pay in Florida after federal tax and FICA; no state income tax.
 - [Illinois Paycheck Calculator](https://shctools.in/illinois-paycheck-calculator): 2027 take-home pay with Illinois flat 4.95% state tax.
 - [Ontario Take-Home Pay Calculator](https://shctools.in/ontario-take-home-pay-calculator): 2027 salary after federal and Ontario tax, CPP, CPP2, EI, and health premium.
+- [Washington Paycheck Calculator](https://shctools.in/washington-paycheck-calculator): 2027 take-home pay in Washington; no income tax, WA Cares and Paid Leave premiums included.
+- [North Carolina Paycheck Calculator](https://shctools.in/north-carolina-paycheck-calculator): 2027 take-home pay with North Carolina flat 3.49% state tax.
+- [Georgia Paycheck Calculator](https://shctools.in/georgia-paycheck-calculator): 2027 take-home pay with Georgia flat 4.99% state tax.
+- [Ohio Paycheck Calculator](https://shctools.in/ohio-paycheck-calculator): 2027 take-home pay with Ohio state tax; local taxes excluded.
+- [Alberta Take-Home Pay Calculator](https://shctools.in/alberta-take-home-pay-calculator): 2027 salary after federal and Alberta tax, CPP, CPP2, and EI.
+- [British Columbia Take-Home Pay Calculator](https://shctools.in/british-columbia-take-home-pay-calculator): 2027 salary after federal and BC tax, CPP, CPP2, and EI.
 
 ## Free Tools
 - [Weekly Timesheet Generator](https://shctools.in/timesheet-generator): Make a printable weekly timesheet with total and overtime hours.
@@ -40,6 +46,8 @@
 - [Ontario vs Alberta Take-Home Pay Compared (2027)](https://shctools.in/blog/ontario-vs-alberta-take-home-pay): Provincial tax compared side by side.
 - [How Much Is $20 an Hour After Tax in Texas, Florida, and Illinois?](https://shctools.in/blog/how-much-is-20-an-hour-after-tax): Take-home tables by hours worked.
 - [GST vs HST vs PST/QST by Province](https://shctools.in/blog/gst-vs-hst-vs-pst-qst-by-province): Combined sales tax rates with receipt examples.
+- [No State Income Tax States Compared (2027)](https://shctools.in/blog/no-state-income-tax-states-compared): Texas, Florida, and Washington take-home pay compared.
+- [Alberta vs British Columbia Take-Home Pay Compared (2027)](https://shctools.in/blog/alberta-vs-british-columbia-take-home-pay): Provincial tax compared side by side.
 
 ## Site
 - [About](https://shctools.in/about)
