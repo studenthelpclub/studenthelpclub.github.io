@@ -1,0 +1,332 @@
+(function(){
+"use strict";
+var DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+function money(n,cur){try{return new Intl.NumberFormat(cur==="CAD"?"en-CA":"en-US",{style:"currency",currency:cur||"USD"}).format(n);}catch(e){return "$"+n.toFixed(2);}}
+function fmtH(h){return (Math.round(h*100)/100).toString();}
+function timeToMin(t){if(!t)return null;var p=t.split(":");return (+p[0])*60+(+p[1]||0);}
+function paidHours(inT,outT,breakMin){
+  var a=timeToMin(inT),b=timeToMin(outT);
+  if(a===null||b===null)return 0;
+  var mins=b-a; if(mins<=0)mins+=1440;
+  mins-=Math.max(0,+breakMin||0);
+  return Math.max(0,mins)/60;
+}
+function timesheetTotals(rows){
+  var total=0;rows.forEach(function(r){total+=paidHours(r.inT,r.outT,r.breakMin);});
+  var ot=Math.max(0,total-40);
+  return {total:total,regular:total-ot,overtime:ot};
+}
+function parseShift(s){
+  if(!s)return 0; s=String(s).trim().toLowerCase();
+  if(!s||s==="off"||s==="-")return 0;
+  var m=s.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*[-–]\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/);
+  if(!m)return 0;
+  function toMin(h,min,ap){
+    h=+h;min=+(min||0);
+    if(ap==="pm"&&h<12)h+=12;
+    if(ap==="am"&&h===12)h=0;
+    return h*60+min;
+  }
+  var start=toMin(m[1],m[2],m[3]),end=toMin(m[4],m[5],m[6]);
+  if(!m[3]&&!m[6]&&end<=start&&end+720>start&&start<720)end+=720; /* 9-5 => 9am-5pm */
+  if(end<=start)end+=1440; /* overnight */
+  return (end-start)/60;
+}
+function addDays(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x;}
+function payDates(first,freq,count){
+  var out=[],d=new Date(first.getFullYear(),first.getMonth(),first.getDate());
+  if(freq==="weekly"||freq==="biweekly"){
+    var step=freq==="weekly"?7:14;
+    for(var i=0;i<count;i++)out.push(addDays(d,step*i));
+  }else if(freq==="monthly"){
+    var day=d.getDate();
+    for(var j=0;j<count;j++){
+      var y=d.getFullYear(),mo=d.getMonth()+j;
+      var last=new Date(y,mo+1,0).getDate();
+      out.push(new Date(y,mo,Math.min(day,last)));
+    }
+  }else{ /* semimonthly */
+    var pair=d.getDate()<=15?[1,15]:[15,0]; /* 0 = last day */
+    var cur=new Date(d.getFullYear(),d.getMonth(),1),guard=0;
+    while(out.length<count&&guard++<60){
+      pair.forEach(function(dd){
+        var last=new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate();
+        var date=new Date(cur.getFullYear(),cur.getMonth(),dd===0?last:dd);
+        if(date>=d&&out.length<count)out.push(date);
+      });
+      cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);
+    }
+  }
+  return out;
+}
+function threePaycheckMonths(first){
+  var dates=payDates(first,"biweekly",27),counts={},order=[];
+  dates.forEach(function(d){
+    var k=d.getFullYear()+"-"+d.getMonth();
+    if(!counts[k]){counts[k]={date:d,count:0};order.push(k);}
+    counts[k].count++;
+  });
+  return order.filter(function(k){return counts[k].count>=3;}).map(function(k){return counts[k].date;});
+}
+function entryHours(e){
+  if(!e.out)return 0;
+  return Math.max(0,(e.out-e.in)/3600000-Math.max(0,+e.breakMin||0)/60);
+}
+function weekStart(ts){
+  var d=new Date(ts);d.setHours(0,0,0,0);
+  var shift=(d.getDay()+6)%7; d.setDate(d.getDate()-shift); return d.getTime();
+}
+function trackerTotals(entries,now){
+  var ws=weekStart(now),we=ws+7*86400000,today=new Date(now);today.setHours(0,0,0,0);
+  var week=0,day=0;
+  entries.forEach(function(e){
+    var h=entryHours(e);
+    if(e.in>=ws&&e.in<we)week+=h;
+    if(e.in>=today.getTime()&&e.in<today.getTime()+86400000)day+=h;
+  });
+  return {today:day,week:week};
+}
+function copyText(text,statusEl){
+  function done(){if(statusEl)statusEl.textContent="Copied.";}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){if(statusEl)statusEl.textContent="Copy failed — select the text manually.";});
+  }else if(statusEl){statusEl.textContent="Copy is not available in this browser.";}
+}
+function fmtDate(d){return d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});}
+function mondayOf(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x;}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+
+/* ---------- Timesheet ---------- */
+function initTimesheet(root){
+  var tbody=root.querySelector("#ts-rows"),summary=root.querySelector("#ts-summary");
+  var defaults=[["09:00","17:30",30],["09:00","17:30",30],["09:00","17:30",30],["09:00","17:30",30],["09:00","17:30",30],["","",0],["","",0]];
+  DAYS.forEach(function(day,i){
+    var tr=document.createElement("tr");
+    tr.innerHTML='<th scope="row">'+day+'</th>'
+      +'<td><label class="sr-only" for="ts-in-'+i+'">'+day+' clock in</label><input id="ts-in-'+i+'" class="ts-in" type="time" value="'+defaults[i][0]+'"></td>'
+      +'<td><label class="sr-only" for="ts-out-'+i+'">'+day+' clock out</label><input id="ts-out-'+i+'" class="ts-out" type="time" value="'+defaults[i][1]+'"></td>'
+      +'<td><label class="sr-only" for="ts-break-'+i+'">'+day+' unpaid break minutes</label><input id="ts-break-'+i+'" class="ts-break" type="number" inputmode="numeric" min="0" step="1" value="'+defaults[i][2]+'"></td>'
+      +'<td class="ts-day">—</td>';
+    tbody.appendChild(tr);
+  });
+  var weekInput=root.querySelector("#ts-week");
+  weekInput.value=iso(mondayOf(new Date()));
+  function rows(){
+    return DAYS.map(function(day,i){
+      return {day:day,inT:root.querySelector("#ts-in-"+i).value,outT:root.querySelector("#ts-out-"+i).value,breakMin:root.querySelector("#ts-break-"+i).value};
+    });
+  }
+  function update(){
+    var r=rows(),t=timesheetTotals(r);
+    r.forEach(function(row,i){
+      var h=paidHours(row.inT,row.outT,row.breakMin);
+      root.querySelectorAll(".ts-day")[i].textContent=(row.inT&&row.outT)?fmtH(h):"—";
+    });
+    var name=root.querySelector("#ts-name").value.trim();
+    var rate=parseFloat(root.querySelector("#ts-rate").value)||0;
+    var cur=root.querySelector("#ts-currency").value;
+    var week=weekInput.value?fmtDate(new Date(weekInput.value+"T12:00:00")):"";
+    var html="<p><strong>Employee:</strong> "+(name||"—")+(week?" &nbsp; <strong>Week starting:</strong> "+week:"")+"</p>";
+    html+='<div class="table-wrap"><table><thead><tr><th>Day</th><th>In</th><th>Out</th><th>Break</th><th>Paid hours</th></tr></thead><tbody>';
+    r.forEach(function(row){
+      html+="<tr><td>"+row.day+"</td><td>"+(row.inT||"—")+"</td><td>"+(row.outT||"—")+"</td><td>"+((+row.breakMin||0)+" min")+"</td><td>"+((row.inT&&row.outT)?fmtH(paidHours(row.inT,row.outT,row.breakMin)):"—")+"</td></tr>";
+    });
+    html+="</tbody></table></div>";
+    html+="<table><tr><td>Total hours</td><td>"+fmtH(t.total)+"</td></tr>"
+      +"<tr><td>Regular hours (first 40)</td><td>"+fmtH(t.regular)+"</td></tr>"
+      +"<tr><td>Overtime hours (over 40)</td><td>"+fmtH(t.overtime)+"</td></tr>";
+    if(rate>0){
+      var gross=t.regular*rate+t.overtime*rate*1.5;
+      html+="<tr><td>Estimated gross pay</td><td>"+money(gross,cur)+"</td></tr>";
+    }
+    html+="</table><p class=\"muted\">Made with SHC Tools — shctools.in/timesheet-generator</p>";
+    summary.innerHTML=html;
+    return {r:r,t:t,name:name,week:week,rate:rate,cur:cur};
+  }
+  root.addEventListener("input",update);root.addEventListener("change",update);update();
+  root.querySelector("#ts-print").addEventListener("click",function(){window.print();});
+  root.querySelector("#ts-copy").addEventListener("click",function(){
+    var u=update(),lines=["Weekly timesheet"+(u.name?" — "+u.name:"")+(u.week?" (week starting "+u.week+")":"")];
+    u.r.forEach(function(row){lines.push(row.day+": "+(row.inT||"—")+" to "+(row.outT||"—")+", break "+(+row.breakMin||0)+" min, "+fmtH(paidHours(row.inT,row.outT,row.breakMin))+" paid hours");});
+    lines.push("Total: "+fmtH(u.t.total)+" hours ("+fmtH(u.t.regular)+" regular + "+fmtH(u.t.overtime)+" overtime)");
+    if(u.rate>0)lines.push("Estimated gross pay: "+money(u.t.regular*u.rate+u.t.overtime*u.rate*1.5,u.cur));
+    copyText(lines.join("\n"),root.querySelector("#ts-status"));
+  });
+}
+
+/* ---------- Schedule ---------- */
+function initSchedule(root){
+  var tbody=root.querySelector("#sc-rows"),summary=root.querySelector("#sc-summary");
+  var weekInput=root.querySelector("#sc-week");weekInput.value=iso(mondayOf(new Date()));
+  function addRow(name,shifts){
+    var tr=document.createElement("tr");tr.className="sc-row";
+    var cells='<td><label class="sr-only">Employee name</label><input class="sc-name" type="text" placeholder="Name" value="'+(name||"")+'"></td>';
+    for(var i=0;i<7;i++){
+      cells+='<td><label class="sr-only">'+DAYS[i]+' shift</label><input class="sc-shift" type="text" placeholder="9-5" value="'+((shifts&&shifts[i])||"")+'"></td>';
+    }
+    cells+='<td class="sc-total">0</td><td><button type="button" class="button secondary sc-remove" aria-label="Remove employee">×</button></td>';
+    tr.innerHTML=cells;tbody.appendChild(tr);
+    tr.querySelector(".sc-remove").addEventListener("click",function(){tr.remove();update();});
+  }
+  addRow("Alex",["9-5","9-5","9-5","9-5","9-5","OFF","OFF"]);
+  addRow("Sam",["OFF","10-6","10-6","OFF","10-6","10-2","OFF"]);
+  function data(){
+    return Array.prototype.map.call(tbody.querySelectorAll(".sc-row"),function(tr){
+      var shifts=Array.prototype.map.call(tr.querySelectorAll(".sc-shift"),function(i){return i.value.trim();});
+      var total=shifts.reduce(function(a,s){return a+parseShift(s);},0);
+      return {name:tr.querySelector(".sc-name").value.trim(),shifts:shifts,total:total,tr:tr};
+    });
+  }
+  function update(){
+    var rows=data();
+    rows.forEach(function(r){r.tr.querySelector(".sc-total").textContent=fmtH(r.total);});
+    var week=weekInput.value?fmtDate(new Date(weekInput.value+"T12:00:00")):"";
+    var html=(week?"<p><strong>Week starting:</strong> "+week+"</p>":"");
+    html+='<div class="table-wrap"><table><thead><tr><th>Employee</th>'+DAYS.map(function(d){return "<th>"+d.slice(0,3)+"</th>";}).join("")+"<th>Total hrs</th></tr></thead><tbody>";
+    rows.forEach(function(r){
+      html+="<tr><td>"+(r.name||"—")+"</td>"+r.shifts.map(function(s){return "<td>"+(s||"—")+"</td>";}).join("")+"<td><strong>"+fmtH(r.total)+"</strong></td></tr>";
+    });
+    html+="</tbody></table></div><p class=\"muted\">Made with SHC Tools — shctools.in/shift-schedule-maker</p>";
+    summary.innerHTML=html;
+    return rows;
+  }
+  root.addEventListener("input",update);root.addEventListener("change",update);update();
+  root.querySelector("#sc-add").addEventListener("click",function(){addRow("",null);update();});
+  root.querySelector("#sc-print").addEventListener("click",function(){window.print();});
+  root.querySelector("#sc-copy").addEventListener("click",function(){
+    var rows=update(),week=weekInput.value?fmtDate(new Date(weekInput.value+"T12:00:00")):"";
+    var lines=["Weekly shift schedule"+(week?" — week starting "+week:"")];
+    rows.forEach(function(r){
+      lines.push((r.name||"Employee")+": "+DAYS.map(function(d,i){return d.slice(0,3)+" "+(r.shifts[i]||"—");}).join(", ")+" | Total "+fmtH(r.total)+" hrs");
+    });
+    copyText(lines.join("\n"),root.querySelector("#sc-status"));
+  });
+}
+
+/* ---------- Paycheck calendar ---------- */
+function initPaycal(root){
+  var first=root.querySelector("#pc-first"),freq=root.querySelector("#pc-freq"),summary=root.querySelector("#pc-summary");
+  first.value=iso(new Date());
+  function update(){
+    if(!first.value){summary.innerHTML="<p>Enter your first payday.</p>";return [];}
+    var start=new Date(first.value+"T12:00:00");
+    var dates=payDates(start,freq.value,12);
+    var counts={};
+    dates.forEach(function(d){var k=d.getFullYear()+"-"+d.getMonth();counts[k]=(counts[k]||0)+1;});
+    var html="<ol class=\"pay-list\">";
+    dates.forEach(function(d){
+      var three=freq.value==="biweekly"&&counts[d.getFullYear()+"-"+d.getMonth()]>=3;
+      html+="<li"+(three?' class="three-pay"':"")+">"+fmtDate(d)+(three?' <strong>· 3-paycheck month</strong>':"")+"</li>";
+    });
+    html+="</ol>";
+    if(freq.value==="biweekly"){
+      var months=threePaycheckMonths(start);
+      if(months.length){
+        html+="<p><strong>Your upcoming 3-paycheck months:</strong> "+months.map(function(d){return d.toLocaleDateString("en-US",{month:"long",year:"numeric"});}).join(", ")+".</p>";
+      }
+    }
+    summary.innerHTML=html;
+    return dates;
+  }
+  root.addEventListener("input",update);root.addEventListener("change",update);update();
+  root.querySelector("#pc-print").addEventListener("click",function(){window.print();});
+  root.querySelector("#pc-copy").addEventListener("click",function(){
+    var dates=update();
+    copyText("My next paydays:\n"+dates.map(fmtDate).join("\n"),root.querySelector("#pc-status"));
+  });
+}
+
+/* ---------- Minimum wage ---------- */
+function initMinWage(root){
+  var place=root.querySelector("#mw-place"),hours=root.querySelector("#mw-hours"),summary=root.querySelector("#mw-summary");
+  place.value="US|California|17.4|Jan 1, 2027";
+  function update(){
+    var p=place.value.split("|"),country=p[0],name=p[1],rate=parseFloat(p[2]),note=p[3];
+    var cur=country==="CA"?"CAD":"USD",h=parseFloat(hours.value)||0;
+    var html='<p class="big">'+money(rate,cur)+' / hour</p>';
+    html+="<p><strong>"+name+"</strong> — "+(country==="CA"?"current general rate, in effect since ":"general rate from January 1, 2027. ")+note+".</p>";
+    html+="<table><tr><td>Per week ("+fmtH(h)+" hrs)</td><td>"+money(rate*h,cur)+"</td></tr>"
+      +"<tr><td>Every two weeks</td><td>"+money(rate*h*2,cur)+"</td></tr>"
+      +"<tr><td>Per year ("+fmtH(h)+" hrs × 52 weeks)</td><td>"+money(rate*h*52,cur)+"</td></tr></table>";
+    html+='<p class="muted">Before tax. Tipped, youth, and city rates can differ. See the full tables below.</p>';
+    summary.innerHTML=html;
+  }
+  root.addEventListener("input",update);root.addEventListener("change",update);update();
+}
+
+/* ---------- Tracker ---------- */
+function initTracker(root){
+  var KEY="shc-work-hours-v1";
+  var status=root.querySelector("#tr-status"),summary=root.querySelector("#tr-summary");
+  function load(){try{return JSON.parse(localStorage.getItem(KEY))||{entries:[],open:null,rate:"",cur:"USD"};}catch(e){return {entries:[],open:null,rate:"",cur:"USD"};}}
+  function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){}}
+  var state=load();
+  root.querySelector("#tr-rate").value=state.rate||"";
+  root.querySelector("#tr-currency").value=state.cur||"USD";
+  function fmtTime(ts){return new Date(ts).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});}
+  function update(){
+    var rate=parseFloat(root.querySelector("#tr-rate").value)||0;
+    var cur=root.querySelector("#tr-currency").value;
+    state.rate=root.querySelector("#tr-rate").value;state.cur=cur;save(state);
+    status.textContent=state.open?("Clocked in since "+fmtTime(state.open)+" ("+fmtDate(new Date(state.open))+")."):"You are clocked out.";
+    root.querySelector("#tr-in").disabled=!!state.open;
+    root.querySelector("#tr-out").disabled=!state.open;
+    var t=trackerTotals(state.entries,Date.now());
+    var todayStart=new Date();todayStart.setHours(0,0,0,0);
+    var html="<table><tr><td>Today</td><td>"+fmtH(t.today)+" hrs</td></tr>"
+      +"<tr><td>This week (Mon–Sun)</td><td>"+fmtH(t.week)+" hrs</td></tr>";
+    if(rate>0){
+      var ot=Math.max(0,t.week-40);
+      html+="<tr><td>Estimated gross this week</td><td>"+money((t.week-ot)*rate+ot*rate*1.5,cur)+"</td></tr>";
+    }
+    html+="</table>";
+    var recent=state.entries.slice(-10).reverse();
+    if(recent.length){
+      html+='<div class="table-wrap"><table><thead><tr><th>Date</th><th>In</th><th>Out</th><th>Break</th><th>Paid hrs</th></tr></thead><tbody>';
+      recent.forEach(function(e){
+        html+="<tr><td>"+fmtDate(new Date(e.in))+"</td><td>"+fmtTime(e.in)+"</td><td>"+fmtTime(e.out)+"</td><td>"+(+e.breakMin||0)+" min</td><td>"+fmtH(entryHours(e))+"</td></tr>";
+      });
+      html+="</tbody></table></div>";
+    }else{
+      html+='<p class="muted">No entries yet. Tap Clock in to start.</p>';
+    }
+    summary.innerHTML=html;
+    return t;
+  }
+  root.querySelector("#tr-in").addEventListener("click",function(){
+    if(state.open)return;state.open=Date.now();save(state);update();
+  });
+  root.querySelector("#tr-out").addEventListener("click",function(){
+    if(!state.open)return;
+    state.entries.push({in:state.open,out:Date.now(),breakMin:parseFloat(root.querySelector("#tr-break").value)||0});
+    state.open=null;save(state);update();
+  });
+  root.querySelector("#tr-clear").addEventListener("click",function(){
+    if(window.confirm("Delete all tracked hours saved in this browser?")){
+      state={entries:[],open:null,rate:"",cur:"USD"};save(state);
+      root.querySelector("#tr-rate").value="";update();
+    }
+  });
+  root.querySelector("#tr-copy").addEventListener("click",function(){
+    var t=update(),rate=parseFloat(root.querySelector("#tr-rate").value)||0,cur=root.querySelector("#tr-currency").value;
+    var lines=["Work hours summary","Today: "+fmtH(t.today)+" hrs","This week (Mon-Sun): "+fmtH(t.week)+" hrs"];
+    if(rate>0){var ot=Math.max(0,t.week-40);lines.push("Estimated gross this week: "+money((t.week-ot)*rate+ot*rate*1.5,cur));}
+    copyText(lines.join("\n"),status);
+  });
+  root.addEventListener("input",update);root.addEventListener("change",update);update();
+}
+
+if(typeof document!=="undefined"){
+  document.querySelectorAll("[data-tool]").forEach(function(root){
+    var kind=root.getAttribute("data-tool");
+    if(kind==="timesheet")initTimesheet(root);
+    else if(kind==="schedule")initSchedule(root);
+    else if(kind==="paycal")initPaycal(root);
+    else if(kind==="minwage")initMinWage(root);
+    else if(kind==="tracker")initTracker(root);
+  });
+}
+if(typeof module!=="undefined"&&module.exports){
+  module.exports={paidHours:paidHours,timesheetTotals:timesheetTotals,parseShift:parseShift,payDates:payDates,threePaycheckMonths:threePaycheckMonths,entryHours:entryHours,trackerTotals:trackerTotals};
+}
+})();

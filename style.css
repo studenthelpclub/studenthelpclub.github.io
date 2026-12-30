@@ -59,7 +59,7 @@ summary{font-weight:700;cursor:pointer}
 .prose{max-width:780px}
 .placeholder{font-weight:800;color:#b45309;background:#fff7e6;border:1px dashed #f59e0b;border-radius:10px;padding:14px}
 .site-footer{background:#0a2c46;color:#dcebf7;margin-top:56px;padding:36px 0 24px}
-.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:28px}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:28px}
 .footer-brand{font-weight:800;color:#fff}
 .site-footer h2{font-size:1.05rem;color:#fff}
 .site-footer ul{list-style:none;padding:0;margin:0}
@@ -74,3 +74,18 @@ summary{font-weight:700;cursor:pointer}
 .result-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
 .result-actions .button{margin-top:0}
 @media print{.result-actions{display:none}}
+.tool-wide{grid-template-columns:1.6fr 1fr}
+.schedule-table{min-width:820px}
+.schedule-table input{min-width:64px;padding:8px}
+.schedule-table .sc-name{min-width:110px}
+.pay-list li{margin:6px 0}
+.pay-list .three-pay{background:#fff7e6;border-radius:8px;padding:4px 8px}
+button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:820px){.tool-wide{grid-template-columns:1fr}}
+@media print{
+  .no-print,.breadcrumbs,.hero,.answer-box,.section,details{display:none!important}
+  main{padding:0}
+  .calculator{display:block;margin:0}
+  .print-area{border:0;padding:0}
+  .print-area table{width:100%}
+}

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work Hours Tracker | SHC Tools</title>
+<meta name="description" content="Free punch in/out work hours tracker that saves entries only in your browser: clock in, clock out, breaks, week total, and gross pay estimate.">
+<link rel="canonical" href="https://shctools.in/work-hours-tracker">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SHC Tools">
+<meta property="og:title" content="Work Hours Tracker | SHC Tools">
+<meta property="og:description" content="Free punch in/out work hours tracker that saves entries only in your browser: clock in, clock out, breaks, week total, and gross pay estimate.">
+<meta property="og:url" content="https://shctools.in/work-hours-tracker">
+<meta property="og:image" content="https://shctools.in/logo.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b3b5e">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://shctools.in/"}, {"@type": "ListItem", "position": 2, "name": "Work Hours Tracker", "item": "https://shctools.in/work-hours-tracker"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Work Hours Tracker", "description": "Free punch in/out work hours tracker that saves entries only in your browser: clock in, clock out, breaks, week total, and gross pay estimate.", "url": "https://shctools.in/work-hours-tracker", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Organization", "name": "SHC Tools"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap header-in">
+<a class="brand" href="/" aria-label="SHC Tools home"><img class="logo-img" src="/logo.svg" alt="" width="44" height="44"><span><strong>SHC Tools</strong><small>Shift Hours Calculator</small></span></a>
+<nav aria-label="Main navigation"><a href="/">Home</a><a href="/time-card-calculator">Time Card</a><a href="/overtime-calculator">Overtime</a><a href="/#free-tools">Free Tools</a><a href="/blog">Blog</a><a href="/about">About</a><a href="/contact">Contact</a></nav></div></header>
+<main id="main" class="wrap">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">›</span> <span aria-current="page">Work Hours Tracker</span></nav>
+<section class="hero compact"><h1>Work Hours Tracker — Punch In &amp; Out</h1>
+<p class="lead">Clock in and out, track breaks, and see your week total and estimated gross pay. Your data stays in your browser.</p>
+<p class="updated">Last updated: December 30, 2026</p></section>
+<div class="answer-box"><p>This free work hours tracker lets you <strong>punch in and out</strong>, deduct unpaid breaks, and see today's entries, your <strong>week total</strong>, and estimated gross pay. Entries are saved only in your browser — nothing is uploaded.</p></div>
+
+<section class="calculator tool-wide" data-tool="tracker" aria-label="Work hours tracker">
+<div class="calc-form no-print">
+<div class="form-grid">
+<div class="field"><label for="tr-rate">Hourly rate (optional)</label><input id="tr-rate" type="number" inputmode="decimal" min="0" step="0.01" placeholder="20.00"></div>
+<div class="field"><label for="tr-break">Unpaid break minutes (for the open shift)</label><input id="tr-break" type="number" inputmode="numeric" min="0" step="1" value="0"></div>
+<div class="field"><label for="tr-currency">Currency</label><select id="tr-currency"><option value="USD" selected>USD — US dollar</option><option value="CAD">CAD — Canadian dollar</option></select></div>
+</div>
+<p id="tr-status" role="status" aria-live="polite">You are clocked out.</p>
+<div class="result-actions"><button type="button" class="button" id="tr-in">Clock in</button><button type="button" class="button secondary" id="tr-out">Clock out</button><button type="button" class="button secondary" id="tr-copy">Copy week summary</button><button type="button" class="button secondary" id="tr-clear">Clear all data</button></div>
+<p class="muted"><strong>Privacy:</strong> your punches are saved only in this browser (localStorage) on this device. Nothing is sent to us or stored on a server. Clearing your browser data, or the button above, deletes them.</p>
+</div>
+<div class="result" aria-live="polite"><h2>Your hours</h2><div class="result-body" id="tr-summary"></div></div>
+</section>
+<section class="section"><h2>How to track your work hours</h2><ol>
+<li>Tap <strong>Clock in</strong> when you start work.</li>
+<li>Enter your unpaid break minutes, then tap <strong>Clock out</strong> when you finish.</li>
+<li>See today's entries, your week total (Monday to Sunday), and an estimated gross pay if you entered a rate.</li>
+<li>Copy the week summary to compare with your pay stub or send to your employer.</li></ol></section>
+<section class="section card"><h2>Why track your own hours?</h2><p>Payroll mistakes happen — a missed punch, a break deducted twice, overtime paid at the regular rate. Keeping your own record makes it easy to check your pay stub line by line. Our guide on <a href="/blog/how-to-read-a-pay-stub">how to read a pay stub</a> shows what to compare, and the <a href="/timesheet-generator">timesheet generator</a> turns a week of punches into a printable sheet.</p></section>
+<section class="section"><h2>Frequently asked questions</h2><details><summary>Where is my data stored?</summary><p>Only in your browser's localStorage on this device. It is never uploaded. Use “Clear all data” to delete it at any time.</p></details><details><summary>What happens if I close the tab while clocked in?</summary><p>Your clock-in time is saved, so when you come back the tracker still shows you as clocked in and you can clock out then.</p></details><details><summary>How are breaks handled?</summary><p>Enter the unpaid break minutes for the shift before clocking out; they are subtracted from that shift's paid hours.</p></details><details><summary>Does it work on my phone?</summary><p>Yes — bookmark this page and use it like an app. Just remember the data lives in that phone's browser, so use the same browser each time.</p></details></section><section class="section card"><h2>Related tools</h2><ul><li><a href="/timesheet-generator">Weekly Timesheet Generator</a></li><li><a href="/time-card-calculator">Time Card Calculator</a></li><li><a href="/hours-worked-calculator">Hours Worked Calculator</a></li><li><a href="/overtime-calculator">Overtime Calculator</a></li></ul></section>
+</main>
+<footer class="site-footer"><div class="wrap footer-grid">
+<div><p class="footer-brand">SHC Tools — Shift Hours Calculator</p>
+<p>Free hourly pay calculators and tools for workers in the United States and Canada. Calculations run in your browser; the numbers you enter are not sent to us or stored by this site.</p>
+<p class="muted">Contact: <a href="mailto:support@shctools.in">support@shctools.in</a> · Last updated: December 30, 2026</p></div>
+<nav aria-label="Calculators"><h2>Calculators</h2><ul><li><a href="/time-card-calculator">Time Card Calculator</a></li><li><a href="/overtime-calculator">Overtime Calculator</a></li><li><a href="/california-overtime-calculator">California Overtime Calculator</a></li><li><a href="/hours-worked-calculator">Hours Worked Calculator</a></li><li><a href="/hourly-to-salary-calculator">Hourly to Salary Calculator</a></li><li><a href="/salary-to-hourly-calculator">Salary to Hourly Calculator</a></li><li><a href="/biweekly-paycheck-calculator">Biweekly Paycheck Calculator</a></li><li><a href="/pto-accrual-calculator">PTO Accrual Calculator</a></li><li><a href="/pto-payout-calculator">PTO Payout Calculator</a></li><li><a href="/shift-differential-calculator">Shift Differential Calculator</a></li><li><a href="/raise-calculator">Raise Calculator</a></li><li><a href="/canada-gst-hst-calculator">Canada GST/HST Calculator</a></li><li><a href="/texas-paycheck-calculator">Texas Paycheck Calculator</a></li><li><a href="/florida-paycheck-calculator">Florida Paycheck Calculator</a></li><li><a href="/illinois-paycheck-calculator">Illinois Paycheck Calculator</a></li><li><a href="/ontario-take-home-pay-calculator">Ontario Take-Home Pay Calculator</a></li></ul></nav>
+<nav aria-label="Free tools"><h2>Free Tools</h2><ul><li><a href="/timesheet-generator">Weekly Timesheet Generator</a></li><li><a href="/shift-schedule-maker">Shift Schedule Maker</a></li><li><a href="/paycheck-calendar">Paycheck Calendar</a></li><li><a href="/minimum-wage-by-state">Minimum Wage by State & Province 2027</a></li><li><a href="/work-hours-tracker">Work Hours Tracker</a></li></ul></nav>
+<nav aria-label="Site information"><h2>Site</h2><ul>
+<li><a href="/blog">Blog &amp; Guides</a></li><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li>
+<li><a href="/privacy-policy">Privacy Policy</a></li><li><a href="/terms">Terms of Use</a></li></ul></nav>
+</div><div class="wrap disclaimer"><p><strong>Disclaimer:</strong> Results are estimates for general information only and are not tax, legal, payroll, or financial advice. Overtime, paid time off, payout, and sales-tax rules vary by state, province, employer policy, and collective agreement. Check your pay stub and official sources for your situation.</p></div></footer>
+<script src="/app.js" defer></script>
+<script src="/tools.js" defer></script>
+</body>
+</html>

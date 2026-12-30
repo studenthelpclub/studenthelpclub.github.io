@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly Timesheet Generator | SHC Tools</title>
+<meta name="description" content="Free weekly timesheet maker: enter daily clock in/out times and breaks, see total and overtime hours, then print or save as PDF. No sign-up.">
+<link rel="canonical" href="https://shctools.in/timesheet-generator">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SHC Tools">
+<meta property="og:title" content="Weekly Timesheet Generator | SHC Tools">
+<meta property="og:description" content="Free weekly timesheet maker: enter daily clock in/out times and breaks, see total and overtime hours, then print or save as PDF. No sign-up.">
+<meta property="og:url" content="https://shctools.in/timesheet-generator">
+<meta property="og:image" content="https://shctools.in/logo.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b3b5e">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://shctools.in/"}, {"@type": "ListItem", "position": 2, "name": "Weekly Timesheet Generator", "item": "https://shctools.in/timesheet-generator"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Weekly Timesheet Generator", "description": "Free weekly timesheet maker: enter daily clock in/out times and breaks, see total and overtime hours, then print or save as PDF. No sign-up.", "url": "https://shctools.in/timesheet-generator", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Organization", "name": "SHC Tools"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap header-in">
+<a class="brand" href="/" aria-label="SHC Tools home"><img class="logo-img" src="/logo.svg" alt="" width="44" height="44"><span><strong>SHC Tools</strong><small>Shift Hours Calculator</small></span></a>
+<nav aria-label="Main navigation"><a href="/">Home</a><a href="/time-card-calculator">Time Card</a><a href="/overtime-calculator">Overtime</a><a href="/#free-tools">Free Tools</a><a href="/blog">Blog</a><a href="/about">About</a><a href="/contact">Contact</a></nav></div></header>
+<main id="main" class="wrap">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">›</span> <span aria-current="page">Weekly Timesheet Generator</span></nav>
+<section class="hero compact"><h1>Weekly Timesheet Generator — Free &amp; Printable</h1>
+<p class="lead">Fill in your week, see total and overtime hours, then print your timesheet or save it as a PDF. Free, no sign-up.</p>
+<p class="updated">Last updated: December 30, 2026</p></section>
+<div class="answer-box"><p>This free timesheet generator turns daily clock-in and clock-out times into a <strong>printable weekly timesheet</strong> with total hours, overtime hours over 40, and optional gross pay. Print it, save it as a PDF, or copy the summary.</p></div>
+
+<section class="calculator tool-wide" data-tool="timesheet" aria-label="Timesheet generator">
+<form class="calc-form no-print" novalidate>
+<div class="form-grid">
+<div class="field"><label for="ts-name">Employee name</label><input id="ts-name" type="text" placeholder="e.g. Jordan Smith" autocomplete="name"></div>
+<div class="field"><label for="ts-week">Week starting (Monday)</label><input id="ts-week" type="date"></div>
+<div class="field"><label for="ts-rate">Hourly rate (optional)</label><input id="ts-rate" type="number" inputmode="decimal" min="0" step="0.01" placeholder="20.00"></div>
+<div class="field"><label for="ts-currency">Currency</label><select id="ts-currency"><option value="USD" selected>USD — US dollar</option><option value="CAD">CAD — Canadian dollar</option></select></div>
+</div>
+<div class="table-wrap"><table class="time-table"><thead><tr><th scope="col">Day</th><th scope="col">Clock in</th><th scope="col">Clock out</th><th scope="col">Unpaid break (minutes)</th><th scope="col">Paid hours</th></tr></thead><tbody id="ts-rows"></tbody></table></div>
+<p class="muted">Leave a day blank if you did not work. If clock-out is earlier than clock-in, it is treated as the next day (overnight shift). Overtime is hours over 40 in the week, paid at 1.5× if you enter a rate.</p>
+<div class="result-actions"><button type="button" class="button" id="ts-print">Print / save as PDF</button><button type="button" class="button secondary" id="ts-copy">Copy summary</button><span class="muted" role="status" aria-live="polite" id="ts-status"></span></div>
+</form>
+<div class="result print-area" aria-live="polite"><h2>Your timesheet</h2><div class="result-body" id="ts-summary"></div></div>
+</section>
+<section class="section"><h2>How to make a weekly timesheet</h2><ol>
+<li>Enter the employee name and the Monday the week starts.</li>
+<li>Fill in clock-in and clock-out times for each day, plus unpaid break minutes.</li>
+<li>Check the total, regular, and overtime hours. Add an hourly rate to see estimated gross pay.</li>
+<li>Print it, save it as a PDF from the print dialog, or copy the summary to paste into an email or message.</li></ol></section>
+<section class="section card"><h2>Example</h2><p>Monday to Friday, 9:00 a.m. to 5:30 p.m. with a 30-minute unpaid lunch is 8 paid hours a day — 40 hours for the week. Add a 5-hour Saturday shift and the timesheet shows 45 total hours: 40 regular + 5 overtime. At $20 an hour that is (40 × $20) + (5 × $30) = <strong>$950 gross</strong>. Compare it with our <a href="/time-card-calculator">time card calculator</a> or read <a href="/blog/how-overtime-pay-is-calculated">how overtime pay is calculated</a>.</p></section>
+<section class="section"><h2>Frequently asked questions</h2><details><summary>Is this timesheet generator free?</summary><p>Yes, and there is no sign-up. Everything runs in your browser; nothing you type is sent to us or stored by this site.</p></details><details><summary>How do I save the timesheet as a PDF?</summary><p>Click “Print / save as PDF” and choose “Save as PDF” as the printer in the dialog. The print layout shows a clean timesheet without the form.</p></details><details><summary>How is overtime worked out?</summary><p>Hours over 40 in the week count as overtime. If you enter an hourly rate, overtime is paid at 1.5 times the rate. Some states, like California, also have daily overtime — see the <a href="/california-overtime-calculator">California overtime calculator</a>.</p></details><details><summary>Can I use it for a two-week pay period?</summary><p>Make one timesheet per week and print or copy each one. Weekly sheets also make the 40-hour overtime split easier to check.</p></details></section><section class="section card"><h2>Related tools</h2><ul><li><a href="/time-card-calculator">Time Card Calculator</a></li><li><a href="/work-hours-tracker">Work Hours Tracker</a></li><li><a href="/shift-schedule-maker">Shift Schedule Maker</a></li><li><a href="/overtime-calculator">Overtime Calculator</a></li></ul></section>
+</main>
+<footer class="site-footer"><div class="wrap footer-grid">
+<div><p class="footer-brand">SHC Tools — Shift Hours Calculator</p>
+<p>Free hourly pay calculators and tools for workers in the United States and Canada. Calculations run in your browser; the numbers you enter are not sent to us or stored by this site.</p>
+<p class="muted">Contact: <a href="mailto:support@shctools.in">support@shctools.in</a> · Last updated: December 30, 2026</p></div>
+<nav aria-label="Calculators"><h2>Calculators</h2><ul><li><a href="/time-card-calculator">Time Card Calculator</a></li><li><a href="/overtime-calculator">Overtime Calculator</a></li><li><a href="/california-overtime-calculator">California Overtime Calculator</a></li><li><a href="/hours-worked-calculator">Hours Worked Calculator</a></li><li><a href="/hourly-to-salary-calculator">Hourly to Salary Calculator</a></li><li><a href="/salary-to-hourly-calculator">Salary to Hourly Calculator</a></li><li><a href="/biweekly-paycheck-calculator">Biweekly Paycheck Calculator</a></li><li><a href="/pto-accrual-calculator">PTO Accrual Calculator</a></li><li><a href="/pto-payout-calculator">PTO Payout Calculator</a></li><li><a href="/shift-differential-calculator">Shift Differential Calculator</a></li><li><a href="/raise-calculator">Raise Calculator</a></li><li><a href="/canada-gst-hst-calculator">Canada GST/HST Calculator</a></li><li><a href="/texas-paycheck-calculator">Texas Paycheck Calculator</a></li><li><a href="/florida-paycheck-calculator">Florida Paycheck Calculator</a></li><li><a href="/illinois-paycheck-calculator">Illinois Paycheck Calculator</a></li><li><a href="/ontario-take-home-pay-calculator">Ontario Take-Home Pay Calculator</a></li></ul></nav>
+<nav aria-label="Free tools"><h2>Free Tools</h2><ul><li><a href="/timesheet-generator">Weekly Timesheet Generator</a></li><li><a href="/shift-schedule-maker">Shift Schedule Maker</a></li><li><a href="/paycheck-calendar">Paycheck Calendar</a></li><li><a href="/minimum-wage-by-state">Minimum Wage by State & Province 2027</a></li><li><a href="/work-hours-tracker">Work Hours Tracker</a></li></ul></nav>
+<nav aria-label="Site information"><h2>Site</h2><ul>
+<li><a href="/blog">Blog &amp; Guides</a></li><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li>
+<li><a href="/privacy-policy">Privacy Policy</a></li><li><a href="/terms">Terms of Use</a></li></ul></nav>
+</div><div class="wrap disclaimer"><p><strong>Disclaimer:</strong> Results are estimates for general information only and are not tax, legal, payroll, or financial advice. Overtime, paid time off, payout, and sales-tax rules vary by state, province, employer policy, and collective agreement. Check your pay stub and official sources for your situation.</p></div></footer>
+<script src="/app.js" defer></script>
+<script src="/tools.js" defer></script>
+</body>
+</html>

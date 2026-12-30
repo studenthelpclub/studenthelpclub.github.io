@@ -1,6 +1,6 @@
 # SHC Tools — Shift Hours Calculator
 
-> Free hourly-pay calculators and plain-English guides for hourly and shift workers in the United States and Canada. Every calculator shows the math, runs in the browser, and needs no sign-up. Contact: support@shctools.in. Last updated: 2026-12-30.
+> Free hourly-pay calculators, tools, and plain-English guides for hourly and shift workers in the United States and Canada. Every calculator shows the math, runs in the browser, and needs no sign-up. Contact: support@shctools.in. Last updated: 2026-12-30.
 
 ## Calculators
 - [Time Card Calculator](https://shctools.in/time-card-calculator): Clock in and out, subtract unpaid breaks, and see paid hours and gross pay.
@@ -20,6 +20,13 @@
 - [Florida Paycheck Calculator](https://shctools.in/florida-paycheck-calculator): 2027 take-home pay in Florida after federal tax and FICA; no state income tax.
 - [Illinois Paycheck Calculator](https://shctools.in/illinois-paycheck-calculator): 2027 take-home pay with Illinois flat 4.95% state tax.
 - [Ontario Take-Home Pay Calculator](https://shctools.in/ontario-take-home-pay-calculator): 2027 salary after federal and Ontario tax, CPP, CPP2, EI, and health premium.
+
+## Free Tools
+- [Weekly Timesheet Generator](https://shctools.in/timesheet-generator): Make a printable weekly timesheet with total and overtime hours.
+- [Shift Schedule Maker](https://shctools.in/shift-schedule-maker): Build and print a weekly shift schedule for your team.
+- [Paycheck Calendar](https://shctools.in/paycheck-calendar): See your next 12 paydays and 3-paycheck months.
+- [Minimum Wage by State & Province 2027](https://shctools.in/minimum-wage-by-state): 2027 US state and current Canadian province minimum wages.
+- [Work Hours Tracker](https://shctools.in/work-hours-tracker): Punch in and out; data stays in your browser.
 
 ## Guides
 - [How Overtime Pay Is Calculated](https://shctools.in/blog/how-overtime-pay-is-calculated): The federal 40-hour rule, time-and-a-half, and a worked timesheet example.
