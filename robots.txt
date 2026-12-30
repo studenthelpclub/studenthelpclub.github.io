@@ -1,4 +1,5 @@
 # SHC Tools — search and AI-search crawlers are welcome.
+# Private admin pages use noindex headers/meta and are not listed in the sitemap.
 User-agent: *
 Allow: /
 
@@ -11,16 +12,25 @@ Allow: /
 User-agent: OAI-SearchBot
 Allow: /
 
+User-agent: ChatGPT-User
+Allow: /
+
 User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
 Allow: /
 
 User-agent: Claude-SearchBot
 Allow: /
 
-User-agent: ChatGPT-User
+User-agent: Claude-User
 Allow: /
 
-User-agent: Perplexity-User
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot
 Allow: /
 
 Sitemap: https://shctools.in/sitemap.xml

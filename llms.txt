@@ -1,0 +1,31 @@
+# SHC Tools — Shift Hours Calculator
+
+> Free hourly-pay calculators and plain-English guides for hourly and shift workers in the United States and Canada. Every calculator shows the math, runs in the browser, and needs no sign-up. Contact: support@shctools.in. Last updated: 2026-12-30.
+
+## Calculators
+- [Time Card Calculator](https://shctools.in/time-card-calculator): Clock in and out, subtract unpaid breaks, and see paid hours and gross pay.
+- [Overtime Calculator](https://shctools.in/overtime-calculator): Time-and-a-half, double time, or a custom overtime rate.
+- [California Overtime Calculator](https://shctools.in/california-overtime-calculator): Daily overtime, double time after 12 hours, and the 7th-day rule.
+- [Hours Worked Calculator](https://shctools.in/hours-worked-calculator): Start and end time minus breaks, in decimal hours.
+- [Hourly to Salary Calculator](https://shctools.in/hourly-to-salary-calculator): Turn an hourly wage into weekly, biweekly, monthly, and yearly pay.
+- [Salary to Hourly Calculator](https://shctools.in/salary-to-hourly-calculator): Turn a yearly salary into an hourly rate and per-period pay.
+- [Biweekly Paycheck Calculator](https://shctools.in/biweekly-paycheck-calculator): Gross pay every two weeks, plus your 3-paycheck months.
+- [PTO Accrual Calculator](https://shctools.in/pto-accrual-calculator): How many PTO hours you earn per paycheck and per year.
+- [PTO Payout Calculator](https://shctools.in/pto-payout-calculator): Estimate the cash value of unused paid time off.
+- [Shift Differential Calculator](https://shctools.in/shift-differential-calculator): Night shift and weekend differential pay, in dollars or percent.
+- [Raise Calculator](https://shctools.in/raise-calculator): Compare old and new pay: percent raise and extra money per year.
+- [Canada GST/HST Calculator](https://shctools.in/canada-gst-hst-calculator): Add or remove GST, HST, PST, RST, and QST by province.
+
+## Guides
+- [How Overtime Pay Is Calculated](https://shctools.in/blog/how-overtime-pay-is-calculated): The federal 40-hour rule, time-and-a-half, and a worked timesheet example.
+- [California Daily Overtime vs Federal Weekly Overtime](https://shctools.in/blog/california-daily-overtime-vs-federal): Why the same week can pay more in California, with side-by-side examples.
+- [Biweekly vs Semi-Monthly Pay: 26 vs 24 Paychecks](https://shctools.in/blog/biweekly-vs-semi-monthly-pay): Why biweekly and semi-monthly paychecks are different sizes.
+- [How to Read a Pay Stub](https://shctools.in/blog/how-to-read-a-pay-stub): Gross pay, FICA, withholding, and deductions explained line by line.
+- [Why Your First Paycheck Is Smaller](https://shctools.in/blog/why-your-first-paycheck-is-smaller): Partial pay periods, withholding, and other first-check surprises.
+- [$15, $20 and $25 an Hour Is How Much a Year?](https://shctools.in/blog/how-much-is-15-20-25-an-hour-a-year): Yearly, monthly, biweekly, and weekly pay tables by hours worked.
+
+## Site
+- [About](https://shctools.in/about)
+- [Contact](https://shctools.in/contact)
+- [Privacy Policy](https://shctools.in/privacy-policy)
+- [Terms of Use](https://shctools.in/terms)
