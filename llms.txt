@@ -56,7 +56,9 @@
 - [Alberta vs British Columbia Take-Home Pay Compared (2027)](https://shctools.in/blog/alberta-vs-british-columbia-take-home-pay): Provincial tax compared side by side.
 
 ## Site
+- [Blog & Guides](https://shctools.in/blog)
 - [About](https://shctools.in/about)
+- [How We Calculate](https://shctools.in/how-we-calculate): Methodology, official sources (IRS, CRA, DOL), update schedule, estimate disclaimer.
 - [Contact](https://shctools.in/contact)
 - [Privacy Policy](https://shctools.in/privacy-policy)
 - [Terms of Use](https://shctools.in/terms)
