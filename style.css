@@ -89,3 +89,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
   .print-area{border:0;padding:0}
   .print-area table{width:100%}
 }
+
+textarea{width:100%;padding:11px 12px;border:1px solid #aebfcd;border-radius:9px;font:inherit;background:#fff;color:var(--ink);resize:vertical}
+.gen-output{min-height:220px;white-space:pre-wrap}
+.gen-short{min-height:90px}
+.law-table{width:100%;min-width:620px}
+.law-table tbody tr:hover{background:#eef5fa}

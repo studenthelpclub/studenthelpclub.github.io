@@ -316,6 +316,90 @@ function initTracker(root){
   root.addEventListener("input",update);root.addEventListener("change",update);update();
 }
 
+
+/* ---------- Law lookup (meal/rest, final pay, overtime, pay frequency) ---------- */
+function escHtml(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function initLookup(root){
+  var select=root.querySelector(".law-select"),result=root.querySelector(".law-result");
+  var table=document.querySelector(".law-table");
+  if(!select||!result||!table)return;
+  var heads=[].map.call(table.querySelectorAll("thead th"),function(th){return th.textContent.trim();});
+  function update(){
+    var state=select.value,row=null;
+    table.querySelectorAll("tbody tr").forEach(function(tr){
+      if(tr.getAttribute("data-state")===state)row=tr;
+    });
+    if(!row){result.innerHTML="<p>Pick a state to see the rule.</p>";return;}
+    var cells=[].map.call(row.querySelectorAll("td"),function(td){return td.textContent.trim();});
+    var html='<p class="big">'+escHtml(state)+'</p><table>';
+    for(var i=1;i<heads.length&&i-1<cells.length;i++){
+      html+="<tr><td>"+escHtml(heads[i])+"</td><td>"+escHtml(cells[i-1])+"</td></tr>";
+    }
+    html+="</table>";
+    result.innerHTML=html;
+  }
+  select.addEventListener("change",update);select.addEventListener("input",update);update();
+}
+
+/* ---------- PTO request email generator ---------- */
+function niceDate(isoDate){
+  if(!isoDate)return "";
+  var p=isoDate.split("-");if(p.length!==3)return isoDate;
+  var d=new Date(+p[0],+p[1]-1,+p[2]);
+  return d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+}
+function buildPtoEmail(f){
+  var name=(f.name||"").trim()||"[Your name]";
+  var manager=(f.manager||"").trim()||"[Manager's name]";
+  var start=niceDate(f.start)||"[start date]",end=niceDate(f.end)||"[end date]";
+  var sameDay=f.start&&f.start===f.end;
+  var range=sameDay?("on "+start):("from "+start+" to "+end);
+  var subject="PTO Request: "+(sameDay?start:(start+" to "+end))+" - "+name;
+  var lines=["Subject: "+subject,"","Hi "+manager+",","",
+    "I would like to request paid time off "+range+"."];
+  if((f.reason||"").trim())lines.push("","Reason: "+f.reason.trim());
+  if((f.coverage||"").trim())lines.push("",f.coverage.trim());
+  else lines.push("","I will make sure my work is covered before I leave and will hand over anything urgent to the team.");
+  lines.push("","Please let me know if these dates work or if you need anything else from me. Thank you for considering my request.","","Best regards,",name);
+  var short="Hi "+manager+", I would like to request PTO "+range+". Please let me know if that works. Thanks, "+name;
+  return {subject:subject,full:lines.join("\n"),short:short};
+}
+function initPtoEmail(root){
+  var out=root.querySelector("#pto-output"),shortOut=root.querySelector("#pto-short"),status=root.querySelector("#pto-status");
+  function fields(){return {name:root.querySelector("#pto-name").value,manager:root.querySelector("#pto-manager").value,
+    start:root.querySelector("#pto-start").value,end:root.querySelector("#pto-end").value,
+    reason:root.querySelector("#pto-reason").value,coverage:root.querySelector("#pto-coverage").value};}
+  function update(){var r=buildPtoEmail(fields());out.value=r.full;shortOut.value=r.short;}
+  root.querySelector("#pto-copy").addEventListener("click",function(){copyText(out.value,status);});
+  root.querySelector("#pto-copy-short").addEventListener("click",function(){copyText(shortOut.value,status);});
+  root.addEventListener("input",update);root.addEventListener("change",update);update();
+}
+
+/* ---------- Shift swap request generator ---------- */
+function buildShiftSwap(f){
+  var name=(f.name||"").trim()||"[Your name]";
+  var coworker=(f.coworker||"").trim()||"[Coworker's name]";
+  var orig=(f.original||"").trim()||"[your shift, e.g. Friday, Jan 9, 9am-5pm]";
+  var prop=(f.proposed||"").trim()||"[their shift, e.g. Sunday, Jan 11, 9am-5pm]";
+  var subject="Shift Swap Request: "+orig+" for "+prop;
+  var lines=["Subject: "+subject,"","Hi "+coworker+",","",
+    "Would you be able to swap shifts with me? I am scheduled for "+orig+", and I can take your shift on "+prop+" in return."];
+  if((f.reason||"").trim())lines.push("","Reason: "+f.reason.trim());
+  lines.push("","If that works for you, I will let our manager know so the schedule can be updated. If not, no worries at all - thanks for considering it.","","Thanks,",name);
+  var short="Hi "+coworker+", could we swap shifts? I can take your "+prop+" shift if you can cover my "+orig+" shift. Let me know - thanks! "+name;
+  return {subject:subject,full:lines.join("\n"),short:short};
+}
+function initShiftSwap(root){
+  var out=root.querySelector("#swap-output"),shortOut=root.querySelector("#swap-short"),status=root.querySelector("#swap-status");
+  function fields(){return {name:root.querySelector("#swap-name").value,coworker:root.querySelector("#swap-coworker").value,
+    original:root.querySelector("#swap-original").value,proposed:root.querySelector("#swap-proposed").value,
+    reason:root.querySelector("#swap-reason").value};}
+  function update(){var r=buildShiftSwap(fields());out.value=r.full;shortOut.value=r.short;}
+  root.querySelector("#swap-copy").addEventListener("click",function(){copyText(out.value,status);});
+  root.querySelector("#swap-copy-short").addEventListener("click",function(){copyText(shortOut.value,status);});
+  root.addEventListener("input",update);root.addEventListener("change",update);update();
+}
+
 if(typeof document!=="undefined"){
   document.querySelectorAll("[data-tool]").forEach(function(root){
     var kind=root.getAttribute("data-tool");
@@ -324,9 +408,12 @@ if(typeof document!=="undefined"){
     else if(kind==="paycal")initPaycal(root);
     else if(kind==="minwage")initMinWage(root);
     else if(kind==="tracker")initTracker(root);
+    else if(kind==="lookup")initLookup(root);
+    else if(kind==="pto-email")initPtoEmail(root);
+    else if(kind==="shift-swap")initShiftSwap(root);
   });
 }
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={paidHours:paidHours,timesheetTotals:timesheetTotals,parseShift:parseShift,payDates:payDates,threePaycheckMonths:threePaycheckMonths,entryHours:entryHours,trackerTotals:trackerTotals};
+  module.exports={paidHours:paidHours,timesheetTotals:timesheetTotals,parseShift:parseShift,payDates:payDates,threePaycheckMonths:threePaycheckMonths,entryHours:entryHours,trackerTotals:trackerTotals,buildPtoEmail:buildPtoEmail,buildShiftSwap:buildShiftSwap,niceDate:niceDate};
 }
 })();

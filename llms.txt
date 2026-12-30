@@ -33,6 +33,12 @@
 - [Paycheck Calendar](https://shctools.in/paycheck-calendar): See your next 12 paydays and 3-paycheck months.
 - [Minimum Wage by State & Province 2027](https://shctools.in/minimum-wage-by-state): 2027 US state and current Canadian province minimum wages.
 - [Work Hours Tracker](https://shctools.in/work-hours-tracker): Punch in and out; data stays in your browser.
+- [Meal & Rest Break Laws by State](https://shctools.in/meal-and-rest-break-laws-by-state): Meal and paid rest break requirements for adult employees in every US state.
+- [Final Paycheck Laws by State](https://shctools.in/final-paycheck-laws-by-state): When final pay is due after quitting or being fired, by state.
+- [Overtime Laws by State](https://shctools.in/overtime-laws-by-state): Daily overtime, double time, 7th-day and Sunday premium rules by state.
+- [Pay Frequency Laws by State](https://shctools.in/pay-frequency-laws-by-state): How often employers must pay hourly workers in each state.
+- [PTO Request Email Generator](https://shctools.in/pto-request-email-generator): Generate a polite time-off request email plus a short chat version.
+- [Shift Swap Request Generator](https://shctools.in/shift-swap-request-generator): Generate a shift swap request message or email.
 
 ## Guides
 - [How Overtime Pay Is Calculated](https://shctools.in/blog/how-overtime-pay-is-calculated): The federal 40-hour rule, time-and-a-half, and a worked timesheet example.
