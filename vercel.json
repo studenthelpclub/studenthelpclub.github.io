@@ -162,6 +162,156 @@
       "source": "/sitemap2.xml",
       "destination": "/sitemap.xml",
       "permanent": true
+    },
+    {
+      "source": "/about_us",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/blog",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/image-resize",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/word-counter",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/age-calculator",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/percentage-calculator",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/pan-service",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-resizer",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/image-background-remover",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/resume-builder",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/image-enhancer",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/instant-image-enhancer",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-color-inverter",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-merge",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-split",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-to-image",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/image-to-pdf",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/photo-signature-joiner",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/photo-and-signature-joiner",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-to-img",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/img-to-pdf",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-resize",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-invert",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/enhance",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/image-bg-remover",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/photo-signature-merge",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/admin",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/article",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/rtps",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/disclaimer",
+      "destination": "/terms",
+      "permanent": true
     }
   ],
   "headers": [
