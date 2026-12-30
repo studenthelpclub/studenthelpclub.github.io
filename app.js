@@ -135,8 +135,94 @@ function calcRaise(oldVal,newVal,hoursPerWeek,weeksPerYear,type){
     oldAnnual:round2(oldHourly*annualHours),newAnnual:round2(newHourly*annualHours)};
 }
 
+/* ---- 2027 take-home pay (estimates; see each page for sources) ---- */
+function bracketTax(taxable,table){
+  var tax=0,prev=0;
+  for(var i=0;i<table.length;i++){
+    if(taxable<=prev)break;
+    tax+=(Math.min(taxable,table[i][1])-prev)*table[i][0];
+    prev=table[i][1];
+  }
+  return tax;
+}
+var US_2027={
+  brackets:{
+    single:[[0.10,12800],[0.12,52025],[0.22,109125],[0.24,208325],[0.32,264550],[0.35,661375],[0.37,Infinity]],
+    mfj:[[0.10,25600],[0.12,104050],[0.22,218250],[0.24,416650],[0.32,529100],[0.35,793650],[0.37,Infinity]],
+    hoh:[[0.10,18250],[0.12,69650],[0.22,109100],[0.24,208300],[0.32,264550],[0.35,661350],[0.37,Infinity]]},
+  standardDeduction:{single:16600,mfj:33200,hoh:24925},
+  ssWageBase:192300,ssRate:0.062,medicareRate:0.0145,addlMedicareRate:0.009,
+  addlThreshold:{single:200000,mfj:250000,hoh:200000}};
+function calcUsTakeHome(gross,status,state){
+  status=US_2027.brackets[status]?status:"single";
+  var taxable=Math.max(0,gross-US_2027.standardDeduction[status]);
+  var federal=bracketTax(taxable,US_2027.brackets[status]);
+  var ss=US_2027.ssRate*Math.min(gross,US_2027.ssWageBase);
+  var medicare=US_2027.medicareRate*gross
+    +US_2027.addlMedicareRate*Math.max(0,gross-US_2027.addlThreshold[status]);
+  var stateTax=0;
+  if(state==="IL"){
+    var exemption=(status==="mfj"?6050:3025);
+    if(gross>(status==="mfj"?500000:250000))exemption=0;
+    stateTax=0.0495*Math.max(0,gross-exemption);
+  }
+  var net=gross-federal-ss-medicare-stateTax;
+  return {gross:round2(gross),taxable:round2(taxable),federal:round2(federal),
+    socialSecurity:round2(ss),medicare:round2(medicare),stateTax:round2(stateTax),
+    totalDeductions:round2(gross-net),netAnnual:round2(net),netMonthly:round2(net/12),
+    netBiweekly:round2(net/26),netWeekly:round2(net/52),
+    netHourly:round2(net/2080),effectiveRate:gross>0?round2((gross-net)/gross*100):0};
+}
+var CA_2027={
+  federalBrackets:[[0.14,60044],[0.205,120088],[0.26,186157],[0.29,265203],[0.33,Infinity]],
+  bpaMax:16879,bpaMin:15214,employmentAmount:1540,
+  cppBaseRate:0.0475,cppFirstRate:0.01,cppExemption:3500,ympe:76700,yampe:87400,cpp2Rate:0.04,
+  eiRate:0.0164,eiMaxEarnings:70800,
+  ontarioBrackets:[[0.0505,55023],[0.0915,110049],[0.1116,150000],[0.1216,220000],[0.1316,Infinity]],
+  ontarioBpa:13261,surtax1:5940,surtax2:7603,ontarioTaxReduction:306};
+function cppEi2027(gross){
+  var contributory=Math.max(0,Math.min(gross,CA_2027.ympe)-CA_2027.cppExemption);
+  var base=CA_2027.cppBaseRate*contributory, first=CA_2027.cppFirstRate*contributory;
+  var cpp2=CA_2027.cpp2Rate*Math.max(0,Math.min(gross,CA_2027.yampe)-CA_2027.ympe);
+  var ei=CA_2027.eiRate*Math.min(gross,CA_2027.eiMaxEarnings);
+  return {base:base,first:first,cpp:base+first,cpp2:cpp2,ei:ei};
+}
+function federalCanada2027(gross,ce){
+  var taxable=Math.max(0,gross-ce.first-ce.cpp2);
+  var bpa=CA_2027.bpaMax;
+  if(taxable>186157)bpa=Math.max(CA_2027.bpaMin,
+    CA_2027.bpaMax-(CA_2027.bpaMax-CA_2027.bpaMin)*(taxable-186157)/(265203-186157));
+  var credits=0.14*(bpa+Math.min(CA_2027.employmentAmount,gross)+ce.base+ce.ei);
+  return {taxable:taxable,federal:Math.max(0,bracketTax(taxable,CA_2027.federalBrackets)-credits)};
+}
+function ontarioHealthPremium(ti){
+  if(ti<=20000)return 0;
+  if(ti<=36000)return Math.min(300,0.06*(ti-20000));
+  if(ti<=48000)return Math.min(450,300+0.06*(ti-36000));
+  if(ti<=72000)return Math.min(600,450+0.25*(ti-48000));
+  if(ti<=200000)return Math.min(750,600+0.25*(ti-72000));
+  return Math.min(900,750+0.25*(ti-200000));
+}
+function calcOntarioTakeHome(gross){
+  var ce=cppEi2027(gross), fed=federalCanada2027(gross,ce);
+  var basic=Math.max(0,bracketTax(fed.taxable,CA_2027.ontarioBrackets)
+    -0.0505*(CA_2027.ontarioBpa+ce.base+ce.ei));
+  var surtax=0.20*Math.max(0,basic-CA_2027.surtax1)+0.36*Math.max(0,basic-CA_2027.surtax2);
+  var prov=basic+surtax;
+  prov=Math.max(0,prov-Math.max(0,2*CA_2027.ontarioTaxReduction-prov));
+  var lift=Math.max(0,Math.min(875,0.0505*gross)-0.05*Math.max(0,fed.taxable-32500));
+  prov=Math.max(0,prov-lift);
+  var hp=ontarioHealthPremium(fed.taxable);
+  var net=gross-fed.federal-prov-hp-ce.cpp-ce.cpp2-ce.ei;
+  return {gross:round2(gross),taxable:round2(fed.taxable),federal:round2(fed.federal),
+    provincial:round2(prov),healthPremium:round2(hp),cpp:round2(ce.cpp),cpp2:round2(ce.cpp2),
+    ei:round2(ce.ei),totalDeductions:round2(gross-net),netAnnual:round2(net),
+    netMonthly:round2(net/12),netBiweekly:round2(net/26),netWeekly:round2(net/52),
+    netHourly:round2(net/2080),effectiveRate:gross>0?round2((gross-net)/gross*100):0};
+}
+
 var api={calcTimeCard:calcTimeCard,calcOvertime:calcOvertime,
-  calcHourlyToSalary:calcHourlyToSalary,calcSalaryToHourly:calcSalaryToHourly,calcPto:calcPto,calcCalifornia:calcCalifornia,calcHoursWorked:calcHoursWorked,calcBiweekly:calcBiweekly,calcPtoAccrual:calcPtoAccrual,calcCanadaTax:calcCanadaTax,calcShiftDiff:calcShiftDiff,calcRaise:calcRaise,CANADA_TAX:CANADA_TAX};
+  calcHourlyToSalary:calcHourlyToSalary,calcSalaryToHourly:calcSalaryToHourly,calcPto:calcPto,calcCalifornia:calcCalifornia,calcHoursWorked:calcHoursWorked,calcBiweekly:calcBiweekly,calcPtoAccrual:calcPtoAccrual,calcCanadaTax:calcCanadaTax,calcShiftDiff:calcShiftDiff,calcRaise:calcRaise,CANADA_TAX:CANADA_TAX,calcUsTakeHome:calcUsTakeHome,calcOntarioTakeHome:calcOntarioTakeHome};
 if(typeof module!=="undefined" && module.exports){module.exports=api;}
 if(typeof document==="undefined") return;
 
@@ -366,6 +452,46 @@ function initRaise(root){
   }
   root.addEventListener("input",update);root.addEventListener("change",update);update();
 }
+
+function initTakeHome(root){
+  var out=root.querySelector(".result-body");
+  var state=root.getAttribute("data-state");
+  function update(){
+    var mode=document.getElementById("th-mode").value;
+    var gross=mode==="hourly"?num("th-amount")*num("th-hours")*num("th-weeks"):num("th-amount");
+    var r,cur,pairs,math;
+    if(state==="ON"){
+      cur="CAD"; r=calcOntarioTakeHome(gross);
+      pairs=[["Gross pay per year",r.gross],["Federal income tax",r.federal],
+        ["Ontario income tax (incl. surtax, after credits)",r.provincial],
+        ["Ontario health premium",r.healthPremium],["CPP contributions",r.cpp],
+        ["CPP2 contributions",r.cpp2],["EI premiums",r.ei],
+        ["Total deductions ("+r.effectiveRate+"% of gross)",r.totalDeductions],
+        ["Take-home per year",r.netAnnual],["Take-home per month",r.netMonthly],
+        ["Take-home biweekly (26 pays)",r.netBiweekly],["Take-home per week",r.netWeekly],
+        ["Take-home per hour (2,080 hrs)",r.netHourly]];
+      math=money(r.gross,cur)+" gross − "+money(r.federal,cur)+" federal − "+money(r.provincial,cur)
+        +" Ontario − "+money(r.healthPremium,cur)+" health premium − "+money(r.cpp+r.cpp2,cur)
+        +" CPP/CPP2 − "+money(r.ei,cur)+" EI = "+money(r.netAnnual,cur)
+        +" per year. 2027 estimate for a single employee with employment income only; not tax advice.";
+    } else {
+      cur="USD"; r=calcUsTakeHome(gross,document.getElementById("th-status").value,state);
+      pairs=[["Gross pay per year",r.gross],["Federal income tax",r.federal],
+        [state==="IL"?"Illinois income tax (4.95%)":"State income tax",r.stateTax],
+        ["Social Security (6.2%)",r.socialSecurity],["Medicare (1.45%+)",r.medicare],
+        ["Total deductions ("+r.effectiveRate+"% of gross)",r.totalDeductions],
+        ["Take-home per year",r.netAnnual],["Take-home per month",r.netMonthly],
+        ["Take-home biweekly (26 pays)",r.netBiweekly],["Take-home per week",r.netWeekly],
+        ["Take-home per hour (2,080 hrs)",r.netHourly]];
+      math=money(r.gross,cur)+" gross − "+money(r.federal,cur)+" federal − "+money(r.stateTax,cur)
+        +" state − "+money(r.socialSecurity,cur)+" Social Security − "+money(r.medicare,cur)
+        +" Medicare = "+money(r.netAnnual,cur)
+        +" per year. 2027 estimate, standard deduction, no pre-tax deductions or credits; not tax advice.";
+    }
+    resultBox(out,money(r.netAnnual,cur),"Estimated take-home pay per year ("+money(r.netBiweekly,cur)+" biweekly)",pairs,cur,math);
+  }
+  root.addEventListener("input",update);root.addEventListener("change",update);update();
+}
 function addResultActions(root){
   var result=root.querySelector(".result"); if(!result)return;
   var bar=document.createElement("div");bar.className="result-actions";
@@ -397,6 +523,7 @@ document.querySelectorAll("[data-calc]").forEach(function(root){
   else if(kind==="canada-tax")initCanadaTax(root);
   else if(kind==="shift-diff")initShiftDiff(root);
   else if(kind==="raise")initRaise(root);
+  else if(kind==="take-home")initTakeHome(root);
   addResultActions(root);
 });
 })();
