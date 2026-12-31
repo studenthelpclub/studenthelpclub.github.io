@@ -15,17 +15,17 @@
     },
     {
       "source": "/word-counter.html",
-      "destination": "/",
+      "destination": "/word-counter",
       "permanent": true
     },
     {
       "source": "/age-calculator.html",
-      "destination": "/",
+      "destination": "/age-calculator",
       "permanent": true
     },
     {
       "source": "/percentage-calculator.html",
-      "destination": "/",
+      "destination": "/percentage-calculator",
       "permanent": true
     },
     {
@@ -155,21 +155,6 @@
     },
     {
       "source": "/image-resize",
-      "destination": "/",
-      "permanent": true
-    },
-    {
-      "source": "/word-counter",
-      "destination": "/",
-      "permanent": true
-    },
-    {
-      "source": "/age-calculator",
-      "destination": "/",
-      "permanent": true
-    },
-    {
-      "source": "/percentage-calculator",
       "destination": "/",
       "permanent": true
     },

@@ -59,6 +59,21 @@
 - [Availability Form Generator](https://shctools.in/availability-form-generator): Weekly availability statement for job applications and shift work.
 - [Tax Deadlines Calendar 2027](https://shctools.in/tax-deadlines-calendar): US and Canada 2027 tax dates: W-2, T4, Tax Day, RRSP, estimated tax.
 
+## Everyday Tools (global, any country/currency)
+- [Everyday Tools](https://shctools.in/everyday-tools): Index of 12 free everyday tools for everyone.
+- [Percentage Calculator](https://shctools.in/percentage-calculator): Percent of, increase/decrease, percentage difference.
+- [EMI Loan Calculator](https://shctools.in/emi-loan-calculator): Monthly loan payment, total interest, year-by-year balance; USD/CAD/INR/EUR/GBP.
+- [Compound Interest Calculator](https://shctools.in/compound-interest-calculator): Savings growth with monthly deposits, year-by-year table.
+- [Tip Calculator](https://shctools.in/tip-calculator): Tip, tax, total and split per person.
+- [Discount Calculator](https://shctools.in/discount-calculator): Sale price, savings, original price from a markdown.
+- [Age Calculator](https://shctools.in/age-calculator): Exact age in years/months/days, total days, next birthday.
+- [Date Difference Calculator](https://shctools.in/date-difference-calculator): Days/weeks/business days between dates; add or subtract days.
+- [Unit Converter](https://shctools.in/unit-converter): Length, weight, temperature, volume and speed conversions.
+- [Password Generator](https://shctools.in/password-generator): Strong random passwords generated locally with crypto.getRandomValues.
+- [QR Code Generator](https://shctools.in/qr-code-generator): QR codes for links/Wi-Fi/text generated locally; SVG download.
+- [Word Counter](https://shctools.in/word-counter): Words, characters, sentences, paragraphs, reading/speaking time.
+- [Time Zone Converter](https://shctools.in/time-zone-converter): Convert times between major zones, daylight saving handled via Intl.
+
 ## Guides
 - [How to Read a W-2 and T4](https://shctools.in/blog/how-to-read-w2-and-t4): Every W-2 and T4 box explained, checks before filing.
 - [How Overtime Pay Is Calculated](https://shctools.in/blog/how-overtime-pay-is-calculated): The federal 40-hour rule, time-and-a-half, and a worked timesheet example.
