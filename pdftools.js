@@ -517,7 +517,7 @@ var tools={
   if(!pagesCharCount(r.pages))throw new Error("No readable text was found in this PDF"+(r.usedOcr?" even with OCR. The scan may be too faint or low-resolution.":"."));
   var blob=makeDocx(r.pages);
   download(new Blob([blob],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),baseName(f.name)+".docx");
-  ok(root,"<p><strong>Done.</strong> "+r.pages.length+" page"+(r.pages.length===1?"":"s")+" converted to Word (.docx)"+(r.usedOcr?" using OCR":" from the PDF text layer")+". Headings and paragraphs are preserved; complex tables and exact layout are simplified — check the document before sharing.</p>");
+  ok(root,"<p><strong>Done.</strong> "+r.pages.length+" page"+(r.pages.length===1?"":"s")+" converted to Word (.docx)"+(r.usedOcr?" using OCR":" from the PDF text layer")+(r.removedHeaderFooter?". Repeated page headers/footers were removed":"")+". Headings and paragraphs are preserved; complex tables and exact layout are simplified — check the document before sharing.</p>");
 },"pdf-to-text":async function(root){
   var f=singleFile(root);
   var forceEl=$("#pt-ocr",root),force=!!(forceEl&&forceEl.checked);
@@ -551,59 +551,246 @@ async function openPdfJs(bytes){
     throw new Error("This PDF could not be read. It may be corrupt or incomplete.");
   }
 }
-function itemsToBlocks(items){
+function isBoldFont(name){return /bold|black|heavy|semibold|demi/i.test(name||"");}
+function isItalicFont(name){return /italic|oblique/i.test(name||"");}
+function cleanLineText(t){
+  return t.replace(/\s+/g," ")
+    .replace(/\s+([,.;:!?%])/g,"$1")
+    .replace(/\s+([)\]}])/g,"$1")
+    .replace(/([(\[{])\s+/g,"$1")
+    .replace(/\s+(['’](?:s|re|ve|ll|d|m|t)\b)/gi,"$1")
+    .trim();
+}
+/* Group pdf.js text items into visual lines using geometry.
+   Space-only items are real word separators in many PDFs (Word-made ones
+   especially) — dropping them merges words, so they are kept. When a PDF
+   has no space items, a horizontal gap wider than ~0.12em is a space
+   (a real space is ~0.19-0.25em; letter-to-letter gaps are ~0). */
+function itemsToLines(items,fontNames){
+  fontNames=fontNames||{};
+  var parts=[];
+  (items||[]).forEach(function(it){
+    if(!it||typeof it.str!=="string"||it.str==="")return;
+    var t=it.transform||[1,0,0,1,0,0];
+    var size=Math.sqrt(t[2]*t[2]+t[3]*t[3])||it.height||10;
+    var fname=fontNames[it.fontName]||it.fontName||"";
+    parts.push({x:t[4],y:t[5],w:it.width||0,size:size,text:it.str,
+      bold:isBoldFont(fname),italic:isItalicFont(fname),eol:!!it.hasEOL});
+  });
+  parts.sort(function(a,b){return (b.y-a.y)||(a.x-b.x);});
   var lines=[];
-  items.forEach(function(it){
-    if(!it.str||!it.str.trim())return;
-    var x=it.transform[4],y=it.transform[5],size=Math.abs(it.transform[3])||it.height||10;
-    var line=null;
-    for(var i=0;i<lines.length;i++){if(Math.abs(lines[i].y-y)<=Math.max(2,size*0.4)){line=lines[i];break;}}
-    if(!line){line={y:y,size:size,parts:[]};lines.push(line);}
-    line.parts.push({x:x,w:it.width||0,text:it.str});
-    if(size>line.size)line.size=size;
+  parts.forEach(function(p){
+    var best=null,bestDy=1e9;
+    for(var i=0;i<lines.length;i++){
+      var dy=Math.abs(lines[i].y-p.y);
+      if(dy<=Math.max(1.5,Math.min(p.size,lines[i].size)*0.4)&&dy<bestDy){best=lines[i];bestDy=dy;}
+    }
+    if(!best){best={y:p.y,size:p.size,parts:[]};lines.push(best);}
+    best.parts.push(p);
+    if(p.size>best.size&&p.text.trim())best.size=p.size;
   });
   lines.sort(function(a,b){return b.y-a.y;});
+  var out=[];
   lines.forEach(function(l){
     l.parts.sort(function(a,b){return a.x-b.x;});
-    var text="";
-    l.parts.forEach(function(part,i){
-      if(i>0){var prev=l.parts[i-1],gap=part.x-(prev.x+prev.w);
-        if(gap>l.size*0.25&&!/ $/.test(text)&&!/^ /.test(part.text))text+=" ";}
-      text+=part.text;
-    });
-    l.text=text.replace(/\s+/g," ").trim();
-  });
-  lines=lines.filter(function(l){return l.text;});
-  if(!lines.length)return[];
-  var sizes=lines.map(function(l){return l.size;}).sort(function(a,b){return a-b;});
-  var median=sizes[Math.floor(sizes.length/2)]||10;
-  var blocks=[],cur=null,prevY=null;
-  lines.forEach(function(l){
-    var isHeading=l.size>=median*1.35&&l.text.length<120;
-    var gap=prevY===null?0:(prevY-l.y);
-    if(isHeading){
-      if(cur){blocks.push(cur);cur=null;}
-      blocks.push({type:"h",text:l.text});
-    }else if(cur&&gap<=median*1.9){
-      cur.text+=(/-$/.test(cur.text)?"":" ")+l.text;
-    }else{
-      if(cur)blocks.push(cur);
-      cur={type:"p",text:l.text};
+    var runs=[],prev=null,chars=0,boldChars=0,sizeChars=0,x0=null,xEnd=0;
+    function pushRun(text,bold,italic){
+      if(!text)return;
+      var last=runs[runs.length-1];
+      if(last&&last.bold===bold&&last.italic===italic)last.text+=text;
+      else runs.push({text:text,bold:bold,italic:italic});
     }
-    prevY=l.y;
+    l.parts.forEach(function(p){
+      var isSpace=!p.text.trim();
+      if(prev&&!isSpace&&prev.text.trim()){
+        var gap=p.x-(prev.x+prev.w);
+        var prevEndsSpace=/\s$/.test(prev.text),startsSpace=/^\s/.test(p.text);
+        if(!prevEndsSpace&&!startsSpace){
+          if(gap>p.size*2.4)pushRun("   ",false,false);
+          else if(gap>p.size*0.12)pushRun(" ",false,false);
+        }
+      }
+      pushRun(p.text,p.bold,p.italic);
+      if(!isSpace){
+        if(x0===null)x0=p.x;
+        xEnd=Math.max(xEnd,p.x+p.w);
+        chars+=p.text.trim().length;
+        if(p.bold)boldChars+=p.text.trim().length;
+        sizeChars+=p.size*p.text.trim().length;
+      }
+      prev=p;
+    });
+    var text=cleanLineText(runs.map(function(r){return r.text;}).join(""));
+    if(!text)return;
+    /* Re-clean runs; if they no longer add up to the line text, fall back
+       to one run carrying the line's majority style. */
+    var cleaned=runs.map(function(r){return{text:r.text.replace(/\s+/g," ")
+        .replace(/\s+([,.;:!?%])/g,"$1").replace(/\s+([)\]}])/g,"$1")
+        .replace(/([(\[{])\s+/g,"$1"),bold:r.bold,italic:r.italic};})
+      .filter(function(r){return r.text;});
+    for(var ri=1;ri<cleaned.length;ri++){
+      if(/^[,.\;:!?%)\]}]/.test(cleaned[ri].text))
+        cleaned[ri-1].text=cleaned[ri-1].text.replace(/\s+$/,"");
+      if(/[(\[{]$/.test(cleaned[ri-1].text.replace(/\s+$/,"")))
+        cleaned[ri].text=cleaned[ri].text.replace(/^\s+/,"");
+    }
+    cleaned=cleaned.filter(function(r){return r.text;});
+    if(cleaned.length){
+      cleaned[0].text=cleaned[0].text.replace(/^\s+/,"");
+      cleaned[cleaned.length-1].text=cleaned[cleaned.length-1].text.replace(/\s+$/,"");
+      cleaned=cleaned.filter(function(r){return r.text;});
+    }
+    if(cleanLineText(cleaned.map(function(r){return r.text;}).join(""))!==text)
+      cleaned=[{text:text,bold:chars>0&&boldChars/chars>0.6,italic:false}];
+    out.push({y:l.y,x0:x0===null?0:x0,xEnd:xEnd,
+      size:chars?sizeChars/chars:l.size,text:text,runs:cleaned,
+      boldRatio:chars?boldChars/chars:0});
   });
-  if(cur)blocks.push(cur);
+  return out;
+}
+function percentile(sorted,p){
+  if(!sorted.length)return 0;
+  return sorted[Math.min(sorted.length-1,Math.max(0,Math.floor(sorted.length*p)))];
+}
+var HYPHEN_PREFIX={re:1,pre:1,well:1,self:1,cross:1,non:1,mid:1,long:1,high:1,
+  full:1,part:1,state:1,first:1,second:1,co:1,anti:1,over:1,under:1,all:1};
+function appendLine(block,line){
+  var sep=" ";
+  if(/-$/.test(block.text)&&/[A-Za-z]-$/.test(block.text)&&/^[a-z]/.test(line.text)){
+    var frag=(block.text.match(/([A-Za-z]+)-$/)||[])[1]||"";
+    if(HYPHEN_PREFIX[frag.toLowerCase()])sep="";
+    else{ /* soft hyphen: drop it and rejoin the word */
+      block.text=block.text.slice(0,-1);
+      var last=block.runs[block.runs.length-1];
+      if(last)last.text=last.text.replace(/-$/,"");
+      sep="";
+    }
+  }
+  block.text+=sep+line.text;
+  if(sep)block.runs.push({text:sep,bold:false,italic:false});
+  line.runs.forEach(function(r){
+    var last=block.runs[block.runs.length-1];
+    if(last&&last.bold===r.bold&&last.italic===r.italic)last.text+=r.text;
+    else block.runs.push({text:r.text,bold:r.bold,italic:r.italic});
+  });
+  block.runs=block.runs.filter(function(r){return r.text;});
+}
+/* Turn one page's lines into heading / paragraph / list blocks. */
+function linesToBlocks(lines,pageWidth,bodySize){
+  if(!lines.length)return[];
+  var gaps=[];
+  for(var i=1;i<lines.length;i++){
+    var g=lines[i-1].y-lines[i].y;
+    if(g>bodySize*0.7&&g<bodySize*2.4)gaps.push(g);
+  }
+  gaps.sort(function(a,b){return a-b;});
+  var lineHeight=gaps.length?percentile(gaps,0.5):bodySize*1.35;
+  var bodyLines=lines.filter(function(l){return Math.abs(l.size-bodySize)<=bodySize*0.15;});
+  var ref=bodyLines.length>=3?bodyLines:lines;
+  var x0s=ref.map(function(l){return l.x0;}).sort(function(a,b){return a-b;});
+  var xEnds=ref.map(function(l){return l.xEnd;}).sort(function(a,b){return a-b;});
+  var left=percentile(x0s,0.1),right=percentile(xEnds,0.9);
+  var textWidth=Math.max(50,right-left);
+  var blocks=[],cur=null,prev=null;
+  function flush(){if(cur){blocks.push(cur);cur=null;}}
+  lines.forEach(function(l){
+    var centered=l.x0-left>textWidth*0.16&&right-l.xEnd>textWidth*0.16&&l.text.length<100;
+    var isHeading=l.text.length<=140&&
+      (l.size>=bodySize*1.14||(l.boldRatio>0.7&&l.size>=bodySize*1.02&&
+        (centered||!prev||prev.y-l.y>lineHeight*1.25||prev.xEnd<right-textWidth*0.16)));
+    var isList=!isHeading&&/^(?:[•·▪◦*\-–]\s+|\d{1,3}[.)]\s+|[A-Za-z][.)]\s+|\(\d{1,3}\)\s+)/.test(l.text);
+    if(isHeading){
+      flush();
+      var lastB=blocks[blocks.length-1];
+      /* Wrapped heading: same size/indent, normal line gap, and not the
+         start of a new numbered/section heading -> continue previous. */
+      if(lastB&&lastB.type==="h"&&prev&&prev.y-l.y<=lineHeight*1.45&&
+         Math.abs(l.size-prev.size)<=bodySize*0.08&&Math.abs(l.x0-prev.x0)<=bodySize&&
+         !/^(section|chapter|part|qn\b|question\b|\d{1,3}[.)]|[IVX]{1,5}[.)])/i.test(l.text)){
+        appendLine(lastB,l);
+      }else{
+        blocks.push({type:"h",level:l.size>=bodySize*1.4?1:2,text:l.text,runs:l.runs.slice()});
+      }
+      prev=l;return;
+    }
+    var brk=false;
+    if(cur&&prev){
+      var vgap=prev.y-l.y;
+      if(vgap>lineHeight*1.4)brk=true;                       /* blank line */
+      else if(isList)brk=true;                                /* new list item */
+      else if(centered)brk=true;                              /* title-ish line */
+      else if(Math.abs(l.size-cur.size)>bodySize*0.16)brk=true;/* font size change */
+      else if(prev.xEnd<right-Math.max(36,textWidth*0.16)&&
+              /[.!?:;"”’)\]]$/.test(prev.text)&&
+              l.x0<=left+bodySize*0.8)brk=true;               /* short last line = paragraph end */
+      else if(l.x0>left+bodySize*1.3&&prev.x0<=left+bodySize*0.6&&
+              cur.type!=="li")brk=true;                       /* first-line indent */
+    }
+    if(!cur||brk){
+      flush();
+      cur={type:isList?"li":"p",size:l.size,text:l.text,runs:l.runs.slice()};
+    }else appendLine(cur,l);
+    prev=l;
+  });
+  flush();
+  blocks.forEach(function(b){delete b.size;});
   return blocks;
 }
 async function extractTextPages(bytes,onPage){
   var pdf=await openPdfJs(bytes);
   if(pdf.numPages>MAX_PAGES)throw new Error("This PDF has "+pdf.numPages+" pages. The limit here is "+MAX_PAGES+" pages.");
-  var pages=[];
+  var pageLines=[],dims=[],sizeChars={};
   for(var i=1;i<=pdf.numPages;i++){
     var page=await pdf.getPage(i),tc=await page.getTextContent();
-    pages.push(itemsToBlocks(tc.items));
+    var vp=page.getViewport({scale:1});
+    dims.push({w:vp.width,h:vp.height});
+    /* Real font names (for bold/italic) live on the loaded font objects. */
+    var fontNames={};
+    try{
+      if(tc.items.length)await page.getOperatorList();
+      tc.items.forEach(function(it){
+        if(it.fontName&&!(it.fontName in fontNames)){
+          try{var f=page.commonObjs.get(it.fontName);fontNames[it.fontName]=(f&&f.name)||"";}
+          catch(e){fontNames[it.fontName]="";}
+        }
+      });
+    }catch(e){/* bold detection is best-effort */}
+    var lines=itemsToLines(tc.items,fontNames);
+    lines.forEach(function(l){
+      var k=Math.round(l.size*2)/2;
+      sizeChars[k]=(sizeChars[k]||0)+l.text.length;
+    });
+    pageLines.push(lines);
+    try{page.cleanup();}catch(e){}
     if(onPage)onPage(i,pdf.numPages);
   }
+  var bodySize=11,best=0;
+  Object.keys(sizeChars).forEach(function(k){
+    if(sizeChars[k]>best){best=sizeChars[k];bodySize=parseFloat(k);}
+  });
+  /* Drop repeated headers/footers: same line (digits normalised) in the
+     top/bottom margin zone on at least half the pages. */
+  var counts={},removed=0;
+  function norm(t){return t.toLowerCase().replace(/\d+/g,"#").replace(/\s+/g," ").trim();}
+  function inMargin(l,h){return l.y>h*0.9||l.y<h*0.09;}
+  pageLines.forEach(function(lines,pi){
+    var seen={};
+    lines.forEach(function(l){
+      if(inMargin(l,dims[pi].h)){var n=norm(l.text);if(!seen[n]){seen[n]=1;counts[n]=(counts[n]||0)+1;}}
+    });
+  });
+  var threshold=pageLines.length>=3?Math.ceil(pageLines.length*0.5):
+                pageLines.length===2?2:Infinity;
+  var pages=pageLines.map(function(lines,pi){
+    var kept=lines.filter(function(l){
+      if(!inMargin(l,dims[pi].h))return true;
+      if(counts[norm(l.text)]>=threshold){removed++;return false;}
+      if(/^(page\s*)?\d{1,4}$/i.test(l.text)){removed++;return false;}
+      return true;
+    });
+    return linesToBlocks(kept,dims[pi].w,bodySize);
+  });
+  pages.removedHeaderFooter=removed;
   return pages;
 }
 function pagesCharCount(pages){
@@ -643,8 +830,15 @@ function makeDocx(pages){
     if(pi>0)body+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
     if(!blocks.length)body+="<w:p/>";
     blocks.forEach(function(b){
-      body+="<w:p>"+(b.type==="h"?'<w:pPr><w:pStyle w:val="Heading1"/></w:pPr>':"")+
-        '<w:r><w:t xml:space="preserve">'+xmlEsc(b.text)+"</w:t></w:r></w:p>";
+      var pPr="";
+      if(b.type==="h")pPr='<w:pPr><w:pStyle w:val="Heading'+(b.level===1?1:2)+'"/></w:pPr>';
+      else if(b.type==="li")pPr='<w:pPr><w:ind w:left="360" w:hanging="180"/><w:spacing w:after="60"/></w:pPr>';
+      else pPr='<w:pPr><w:spacing w:after="120"/></w:pPr>';
+      var runs=(b.runs&&b.runs.length)?b.runs:[{text:b.text,bold:false,italic:false}];
+      body+="<w:p>"+pPr+runs.map(function(r){
+        var rPr=(r.bold||r.italic)?"<w:rPr>"+(r.bold?"<w:b/>":"")+(r.italic?"<w:i/>":"")+"</w:rPr>":"";
+        return "<w:r>"+rPr+'<w:t xml:space="preserve">'+xmlEsc(r.text)+"</w:t></w:r>";
+      }).join("")+"</w:p>";
     });
   });
   var documentXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
@@ -653,7 +847,8 @@ function makeDocx(pages){
   var stylesXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
     '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+
     '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:rPr><w:sz w:val="22"/></w:rPr></w:style>'+
-    '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:before="240" w:after="120"/></w:pPr><w:rPr><w:b/><w:sz w:val="36"/></w:rPr></w:style></w:styles>';
+    '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:before="240" w:after="120"/></w:pPr><w:rPr><w:b/><w:sz w:val="36"/></w:rPr></w:style>'+
+    '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:before="200" w:after="100"/></w:pPr><w:rPr><w:b/><w:sz w:val="28"/></w:rPr></w:style></w:styles>';
   var contentTypes='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
     '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
     '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
@@ -686,7 +881,7 @@ async function getPdfPagesWithOcr(root,f,forceOcr){
     busy(root,"This looks like a scanned PDF (no text layer), so OCR will read it instead…");
     return{pages:await ocrPages(root,bytes),usedOcr:true};
   }
-  return{pages:pages,usedOcr:false};
+  return{pages:pages,usedOcr:false,removedHeaderFooter:pages.removedHeaderFooter||0};
 }
 /* crop preview drag */
 function setupCrop(root){
