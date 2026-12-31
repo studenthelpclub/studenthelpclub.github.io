@@ -1,0 +1,14 @@
+Vendored open-source libraries used by SHC Tools PDF/image tools.
+All run locally in the browser; no files are uploaded.
+
+UTIF.js (TIFF decoding) - MIT License - https://github.com/photopea/UTIF.js
+pako (zlib inflate/deflate) - MIT License - https://github.com/nodeca/pako
+heic2any (HEIC/HEIF decoding, bundles libheif) - MIT License (heic2any),
+  libheif is LGPL-3.0 - https://github.com/alexcorvi/heic2any ,
+  https://github.com/strukturag/libheif
+Tesseract.js + tesseract.js-core (OCR) - Apache License 2.0 -
+  https://github.com/naptha/tesseract.js
+English language data eng.traineddata (tessdata_fast) - Apache License 2.0 -
+  https://github.com/tesseract-ocr/tessdata_fast
+pdf-lib - MIT (see pdf-lib-LICENSE.txt)
+pdf.js - Apache License 2.0 (see pdfjs-LICENSE.txt)
