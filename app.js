@@ -153,14 +153,15 @@ var US_2027={
   standardDeduction:{single:16600,mfj:33200,hoh:24925},
   ssWageBase:192300,ssRate:0.062,medicareRate:0.0145,addlMedicareRate:0.009,
   addlThreshold:{single:200000,mfj:250000,hoh:200000}};
-function calcUsTakeHome(gross,status,state){
+function calcUsTakeHome(gross,status,state,opts){
+  opts=opts||{};
   status=US_2027.brackets[status]?status:"single";
   var taxable=Math.max(0,gross-US_2027.standardDeduction[status]);
   var federal=bracketTax(taxable,US_2027.brackets[status]);
   var ss=US_2027.ssRate*Math.min(gross,US_2027.ssWageBase);
   var medicare=US_2027.medicareRate*gross
     +US_2027.addlMedicareRate*Math.max(0,gross-US_2027.addlThreshold[status]);
-  var stateTax=0, waCares=0, paidLeave=0;
+  var stateTax=0, waCares=0, paidLeave=0, sdi=0, cityTax=0, pfl=0;
   if(state==="IL"){
     var exemption=(status==="mfj"?6050:3025);
     if(gross>(status==="mfj"?500000:250000))exemption=0;
@@ -177,15 +178,50 @@ function calcUsTakeHome(gross,status,state){
   } else if(state==="GA"){
     var gaDed=(status==="mfj"?30000:15000);
     stateTax=0.0499*Math.max(0,gross-gaDed);
+  } else if(state==="CA"){
+    /* FTB 2026 schedules (latest published; 2027 not yet released), SDI 1.4% for 2027, no cap. */
+    var caBrackets={
+      single:[[0.01,11456],[0.02,27157],[0.04,42861],[0.06,59498],[0.08,75197],[0.093,384109],[0.103,460927],[0.113,768213],[0.123,Infinity]],
+      mfj:[[0.01,22912],[0.02,54314],[0.04,85722],[0.06,118996],[0.08,150394],[0.093,768218],[0.103,921854],[0.113,1536426],[0.123,Infinity]],
+      hoh:[[0.01,22927],[0.02,54316],[0.04,70018],[0.06,86654],[0.08,102356],[0.093,522385],[0.103,626864],[0.113,1044771],[0.123,Infinity]]};
+    var caDed=(status==="single"?5900:11800);
+    var caTaxable=Math.max(0,gross-caDed);
+    var caCredit=(status==="mfj"?316:158);
+    stateTax=Math.max(0,bracketTax(caTaxable,caBrackets[status])-caCredit)
+      +0.01*Math.max(0,caTaxable-1000000);
+    sdi=0.014*gross;
+  } else if(state==="NY"){
+    /* NY 2027 enacted rates; standard deduction/NYC schedule latest published (2026). */
+    var nyBrackets={
+      single:[[0.038,8500],[0.043,11700],[0.0505,13900],[0.053,80650],[0.058,215400],[0.0685,1077550],[0.0965,5000000],[0.103,25000000],[0.109,Infinity]],
+      mfj:[[0.038,17150],[0.043,23600],[0.0505,27900],[0.053,161550],[0.058,323200],[0.0685,2155350],[0.0965,5000000],[0.103,25000000],[0.109,Infinity]],
+      hoh:[[0.038,12800],[0.043,17650],[0.0505,20900],[0.053,107650],[0.058,269300],[0.0685,1616450],[0.0965,5000000],[0.103,25000000],[0.109,Infinity]]};
+    var nyDed={single:8000,mfj:16050,hoh:11200}[status];
+    var nyTaxable=Math.max(0,gross-nyDed);
+    stateTax=bracketTax(nyTaxable,nyBrackets[status]);
+    if(opts.nyc){
+      var nycBrackets={
+        single:[[0.03078,12000],[0.03762,25000],[0.03819,50000],[0.03876,Infinity]],
+        mfj:[[0.03078,21600],[0.03762,45000],[0.03819,90000],[0.03876,Infinity]],
+        hoh:[[0.03078,14400],[0.03762,30000],[0.03819,60000],[0.03876,Infinity]]};
+      cityTax=bracketTax(nyTaxable,nycBrackets[status]);
+    }
+    if(opts.yonkersResident)cityTax+=0.1675*stateTax;
+    if(opts.yonkersNonresident){
+      var excl=gross<=10000?3000:(gross<=20000?2000:(gross<=30000?1000:0));
+      cityTax+=0.005*Math.max(0,gross-excl);
+    }
+    pfl=Math.min(0.00452*gross,451.81);
+    sdi=opts.nySdi?Math.min(0.005*gross,31.20):0;
   } else if(state==="OH"){
     var per=gross<=40000?2400:(gross<=80000?2150:(gross<500000?1900:0));
     var ohTaxable=Math.max(0,gross-per*(status==="mfj"?2:1));
     stateTax=ohTaxable>26050?332+0.0275*(ohTaxable-26050):0;
   }
-  var net=gross-federal-ss-medicare-stateTax;
+  var net=gross-federal-ss-medicare-stateTax-sdi-cityTax-pfl;
   return {gross:round2(gross),taxable:round2(taxable),federal:round2(federal),
     socialSecurity:round2(ss),medicare:round2(medicare),stateTax:round2(stateTax),
-    waCares:round2(waCares),paidLeave:round2(paidLeave),
+    waCares:round2(waCares),paidLeave:round2(paidLeave),sdi:round2(sdi),cityTax:round2(cityTax),pfl:round2(pfl),
     totalDeductions:round2(gross-net),netAnnual:round2(net),netMonthly:round2(net/12),
     netBiweekly:round2(net/26),netWeekly:round2(net/52),
     netHourly:round2(net/2080),effectiveRate:gross>0?round2((gross-net)/gross*100):0};
@@ -256,8 +292,136 @@ function calcOntarioTakeHome(gross){
     netHourly:round2(net/2080),effectiveRate:gross>0?round2((gross-net)/gross*100):0};
 }
 
+
+/* ---- Quebec take-home 2027 (CRA T4127 + Revenu Quebec TP-1015.F-V) ---- */
+function calcQuebecTakeHome(gross){
+  var contributory=Math.max(0,Math.min(gross,76700)-3500);
+  var qppBase=0.053*contributory, qppFirst=0.01*contributory;
+  var qpp2=0.04*Math.max(0,Math.min(gross,87400)-76700);
+  var ei=Math.min(0.0129*gross,913.32);
+  var qpip=gross<2000?0:Math.min(0.0043*gross,455.80);
+  var fedTaxable=Math.max(0,gross-qppFirst-qpp2);
+  var bpa=CA_2027.bpaMax;
+  if(fedTaxable>186157)bpa=Math.max(CA_2027.bpaMin,
+    CA_2027.bpaMax-(CA_2027.bpaMax-CA_2027.bpaMin)*(fedTaxable-186157)/(265203-186157));
+  var fedCredits=0.14*(bpa+qppBase+ei+qpip+Math.min(CA_2027.employmentAmount,gross));
+  var basicFed=Math.max(0,bracketTax(fedTaxable,CA_2027.federalBrackets)-fedCredits);
+  var federal=0.835*basicFed; /* after 16.5% Quebec abatement */
+  var workersDed=Math.min(0.06*gross,1495);
+  var qcTaxable=Math.max(0,gross-workersDed-qppFirst-qpp2);
+  var qcBrackets=[[0.14,56055],[0.19,112105],[0.24,136410],[0.2575,Infinity]];
+  var provincial=Math.max(0,bracketTax(qcTaxable,qcBrackets)-0.14*19549);
+  var qpp=qppBase+qppFirst;
+  var net=gross-federal-provincial-qpp-qpp2-ei-qpip;
+  return {gross:round2(gross),taxable:round2(fedTaxable),qcTaxable:round2(qcTaxable),
+    federal:round2(federal),basicFederal:round2(basicFed),abatement:round2(basicFed-federal),
+    provincial:round2(provincial),healthPremium:0,cpp:round2(qpp),cpp2:round2(qpp2),
+    ei:round2(ei),qpip:round2(qpip),workersDeduction:round2(workersDed),
+    totalDeductions:round2(gross-net),netAnnual:round2(net),
+    netMonthly:round2(net/12),netBiweekly:round2(net/26),netWeekly:round2(net/52),
+    netHourly:round2(net/2080),effectiveRate:gross>0?round2((gross-net)/gross*100):0};
+}
+/* ---- No tax on tips / overtime deduction (IRC 224/225, 2025-2028) ---- */
+function deductionAfterPhaseout(amount,cap,magi,joint){
+  var threshold=joint?300000:150000;
+  var reduction=Math.floor(Math.max(0,magi-threshold)/1000)*100;
+  return Math.max(0,Math.min(amount,cap)-reduction);
+}
+function calcTipsOvertime(tips,otPremium,magi,joint,marginalRate){
+  var tipsDed=deductionAfterPhaseout(tips,25000,magi,joint);
+  var otDed=deductionAfterPhaseout(otPremium, joint?25000:12500, magi, joint);
+  var total=tipsDed+otDed;
+  return {tipsDeduction:round2(tipsDed),overtimeDeduction:round2(otDed),
+    totalDeduction:round2(total),taxSaving:round2(total*(marginalRate||0.22)),
+    tipsCap:25000,overtimeCap:joint?25000:12500};
+}
+/* ---- Bonus / commission supplemental withholding ---- */
+function calcBonus(amount,ytdWages,stateRate,grossUpTarget){
+  var ssRoom=Math.max(0,192300-ytdWages);
+  function netOf(g){
+    var over1m=Math.max(0,(ytdWages+g)-1000000);
+    var flatPart=Math.min(g,Math.max(0,1000000-ytdWages));
+    var fed=0.22*flatPart+0.37*Math.min(g,over1m);
+    var ss=0.062*Math.min(g,ssRoom);
+    var med=0.0145*g+0.009*Math.max(0,(ytdWages+g)-200000)-0.009*Math.max(0,ytdWages-200000);
+    var st=(stateRate||0)*g;
+    return {gross:g,federal:fed,socialSecurity:ss,medicare:Math.max(0,med),state:st,
+      net:g-fed-ss-Math.max(0,med)-st};
+  }
+  var gross=amount;
+  if(grossUpTarget>0){
+    var lo=grossUpTarget,hi=grossUpTarget*3;
+    for(var i=0;i<60;i++){var mid=(lo+hi)/2; if(netOf(mid).net<grossUpTarget)lo=mid; else hi=mid;}
+    gross=(lo+hi)/2;
+  }
+  var r=netOf(gross);
+  return {gross:round2(r.gross),federal:round2(r.federal),
+    socialSecurity:round2(r.socialSecurity),medicare:round2(r.medicare),
+    state:round2(r.state),totalWithheld:round2(r.gross-r.net),net:round2(r.net),
+    effectiveRate:r.gross>0?round2((r.gross-r.net)/r.gross*100):0};
+}
+/* ---- Two jobs W-4 Step 2(b) Multiple Jobs Worksheet tables (2027) ---- */
+var W4_COLS=[10000,20000,30000,40000,50000,60000,70000,80000,90000,100000,110000,120001];
+var W4_TABLES={
+mfj:{rows:[10000,20000,30000,40000,50000,60000,70000,80000,100000,150000,240000,320000,365000,525000,Infinity],
+ vals:[[0,0,380,850,850,1010,1020,1020,1020,1020,1020,1020],
+[0,380,1380,1850,2010,2210,2220,2220,2220,2220,2220,2220],
+[380,1380,2380,3010,3210,3410,3420,3420,3420,3420,3420,4390],
+[850,1850,3010,3680,3880,4080,4090,4090,4090,4090,5060,6060],
+[850,2010,3210,3880,4080,4280,4290,4290,4290,5260,6260,7260],
+[1010,2210,3410,4080,4280,4480,4490,4490,5460,6460,7460,8460],
+[1020,2220,3420,4090,4290,4490,4500,5470,6470,7470,8470,9470],
+[1020,2220,3420,4090,4290,4490,5470,6470,7470,8470,9470,10470],
+[1020,2220,3420,4090,5110,6310,7320,8320,9320,10320,11320,12320],
+[1870,4070,6270,7940,9140,10340,11350,12350,13350,14350,15350,16540],
+[1870,4070,6340,8210,9610,11010,12220,13420,14620,15820,17020,18220],
+[2040,4440,6840,8710,10110,11510,12720,13920,15120,16320,17520,18720],
+[2040,4440,6840,8710,10110,11510,12720,13920,15120,16870,18870,20870],
+[2720,5920,9120,11830,14330,16830,19130,21430,23730,26030,28330,30630],
+[3140,6840,10540,13710,16410,19110,21620,24120,26620,29120,31620,34120]]},
+single:{rows:[10000,20000,30000,40000,60000,80000,100000,125000,150000,175000,200000,250000,450000,Infinity],
+ vals:[[40,850,1000,1020,1020,1020,1860,1870,1870,1870,1870,1900],
+[850,1810,2010,2030,2030,2870,3870,3880,3880,3880,3910,4110],
+[1000,2010,2210,2230,3070,4070,5070,5080,5080,5110,5310,5510],
+[1020,2030,2230,3090,4090,5090,6090,6100,6120,6320,6520,6720],
+[1020,2720,3920,4940,5940,6940,7940,8140,8340,8540,8740,8940],
+[1870,3880,5080,6100,7100,8290,9490,9710,9910,10110,10310,10510],
+[1870,3880,5080,6290,7490,8690,9890,10110,10310,10510,10710,10910],
+[1950,4160,5560,6780,7980,9180,10380,10590,10790,10990,11580,12580],
+[2040,4250,5650,6870,8070,9270,10470,10680,11670,12670,13670,14670],
+[2040,4250,5650,6870,8070,9650,11650,12670,13670,14670,15670,16920],
+[2040,4250,5650,7650,9650,11650,13650,14670,15770,17070,18370,19670],
+[2720,5730,7930,9950,12240,14540,16840,18160,19460,20760,22060,23360],
+[2970,6280,8780,11100,13400,15700,18000,19320,20620,21920,23220,24520],
+[3140,6650,9350,11870,14370,16870,19370,20890,22390,23890,25390,26890]]},
+hoh:{rows:[10000,20000,30000,40000,60000,80000,100000,125000,150000,175000,200000,250000,450000,Infinity],
+ vals:[[0,210,850,930,1020,1020,1020,1020,1260,1870,1870,1870],
+[210,1210,1930,2130,2220,2220,2220,2460,3460,4070,4070,4130],
+[850,1930,2770,2970,3060,3060,3300,4300,5300,5910,5970,6170],
+[930,2130,2970,3170,3260,3500,4500,5500,6500,7170,7370,7570],
+[1020,2220,3060,3350,4450,5450,6450,7480,8680,9490,9690,9890],
+[1020,2310,4150,5350,6450,7480,8680,9880,11080,11890,12090,12290],
+[1870,4070,5910,7140,8440,9640,10840,12040,13240,14040,14240,14440],
+[1870,4180,6230,7630,8920,10120,11320,12520,13720,14530,14730,15450],
+[2040,4440,6480,7880,9180,10380,11580,12780,14100,15710,16710,17710],
+[2040,4440,6480,7880,9180,10380,12100,14100,16100,17710,18710,19710],
+[2040,4440,6480,8000,10100,12100,14100,16100,18100,19860,21160,22460],
+[2720,5920,8760,10960,13100,15400,17700,20000,22300,24210,25510,26810],
+[2970,6470,9620,12120,14510,16810,19110,21410,23710,25620,26920,28220],
+[3140,6840,10190,12890,15480,17980,20480,22980,25480,27590,29090,30590]]}};
+function calcTwoJobs(job1,job2,status,periods){
+  var high=Math.max(job1,job2),low=Math.min(job1,job2);
+  var t=W4_TABLES[status]||W4_TABLES.single;
+  var ri=0,ci=0,i;
+  for(i=0;i<t.rows.length;i++){if(high<t.rows[i]){ri=i;break;} ri=i;}
+  for(i=0;i<W4_COLS.length;i++){if(low<W4_COLS[i]){ci=i;break;} ci=i;}
+  var annual=t.vals[ri][ci];
+  return {higherJob:round2(high),lowerJob:round2(low),annualExtra:annual,
+    perPaycheck:periods>0?round2(annual/periods):0,periods:periods};
+}
+
 var api={calcTimeCard:calcTimeCard,calcOvertime:calcOvertime,
-  calcHourlyToSalary:calcHourlyToSalary,calcSalaryToHourly:calcSalaryToHourly,calcPto:calcPto,calcCalifornia:calcCalifornia,calcHoursWorked:calcHoursWorked,calcBiweekly:calcBiweekly,calcPtoAccrual:calcPtoAccrual,calcCanadaTax:calcCanadaTax,calcShiftDiff:calcShiftDiff,calcRaise:calcRaise,CANADA_TAX:CANADA_TAX,calcUsTakeHome:calcUsTakeHome,calcOntarioTakeHome:calcOntarioTakeHome,calcCanadaTakeHome:calcCanadaTakeHome};
+  calcHourlyToSalary:calcHourlyToSalary,calcSalaryToHourly:calcSalaryToHourly,calcPto:calcPto,calcCalifornia:calcCalifornia,calcHoursWorked:calcHoursWorked,calcBiweekly:calcBiweekly,calcPtoAccrual:calcPtoAccrual,calcCanadaTax:calcCanadaTax,calcShiftDiff:calcShiftDiff,calcRaise:calcRaise,CANADA_TAX:CANADA_TAX,calcUsTakeHome:calcUsTakeHome,calcOntarioTakeHome:calcOntarioTakeHome,calcCanadaTakeHome:calcCanadaTakeHome,calcQuebecTakeHome:calcQuebecTakeHome,calcTipsOvertime:calcTipsOvertime,calcBonus:calcBonus,calcTwoJobs:calcTwoJobs};
 if(typeof module!=="undefined" && module.exports){module.exports=api;}
 if(typeof document==="undefined") return;
 
@@ -495,39 +659,111 @@ function initTakeHome(root){
     var mode=document.getElementById("th-mode").value;
     var gross=mode==="hourly"?num("th-amount")*num("th-hours")*num("th-weeks"):num("th-amount");
     var r,cur,pairs,math;
-    if(state==="ON"||state==="AB"||state==="BC"){
-      cur="CAD"; r=state==="ON"?calcOntarioTakeHome(gross):calcCanadaTakeHome(gross,state);
-      var provName={ON:"Ontario",AB:"Alberta",BC:"British Columbia"}[state];
+    if(state==="ON"||state==="AB"||state==="BC"||state==="QC"){
+      cur="CAD"; r=state==="ON"?calcOntarioTakeHome(gross):(state==="QC"?calcQuebecTakeHome(gross):calcCanadaTakeHome(gross,state));
+      var provName={ON:"Ontario",AB:"Alberta",BC:"British Columbia",QC:"Quebec"}[state];
       pairs=[["Gross pay per year",r.gross],["Federal income tax",r.federal],
         [provName+" income tax (after credits)",r.provincial],
-        [provName+" health premium",r.healthPremium],["CPP contributions",r.cpp],
-        ["CPP2 contributions",r.cpp2],["EI premiums",r.ei],
+        [provName+" health premium",r.healthPremium],
+        [state==="QC"?"QPP contributions":"CPP contributions",r.cpp],
+        [state==="QC"?"QPP2 contributions":"CPP2 contributions",r.cpp2],["EI premiums",r.ei]]
+        .concat(state==="QC"?[["QPIP premiums",r.qpip]]:[]).concat([
         ["Total deductions ("+r.effectiveRate+"% of gross)",r.totalDeductions],
         ["Take-home per year",r.netAnnual],["Take-home per month",r.netMonthly],
         ["Take-home biweekly (26 pays)",r.netBiweekly],["Take-home per week",r.netWeekly],
-        ["Take-home per hour (2,080 hrs)",r.netHourly]];
+        ["Take-home per hour (2,080 hrs)",r.netHourly]]);
       math=money(r.gross,cur)+" gross − "+money(r.federal,cur)+" federal − "+money(r.provincial,cur)
         +" "+provName+" − "+money(r.healthPremium,cur)+" health premium − "+money(r.cpp+r.cpp2,cur)
         +" CPP/CPP2 − "+money(r.ei,cur)+" EI = "+money(r.netAnnual,cur)
         +" per year. 2027 estimate for a single employee with employment income only; not tax advice.";
     } else {
-      cur="USD"; r=calcUsTakeHome(gross,document.getElementById("th-status").value,state);
+      cur="USD";
+      var opts={};
+      var nycEl=document.getElementById("th-nyc"); if(nycEl)opts.nyc=nycEl.checked;
+      var yrEl=document.getElementById("th-yonkers-resident"); if(yrEl)opts.yonkersResident=yrEl.checked;
+      var ynEl=document.getElementById("th-yonkers-nonresident"); if(ynEl)opts.yonkersNonresident=ynEl.checked;
+      var sdiEl=document.getElementById("th-ny-sdi"); if(sdiEl)opts.nySdi=sdiEl.checked;
+      r=calcUsTakeHome(gross,document.getElementById("th-status").value,state,opts);
       var stateLabel={IL:"Illinois income tax (4.95%)",NC:"North Carolina income tax (3.49%)",
         GA:"Georgia income tax (4.99%)",OH:"Ohio income tax (state only, local taxes excluded)",
-        WA:"Washington premiums (WA Cares + Paid Leave)"}[state]||"State income tax";
+        WA:"Washington premiums (WA Cares + Paid Leave)",
+        CA:"California income tax",NY:"New York State income tax"}[state]||"State income tax";
       pairs=[["Gross pay per year",r.gross],["Federal income tax",r.federal],
-        [stateLabel,r.stateTax],
+        [stateLabel,r.stateTax]]
+        .concat(state==="CA"?[["California SDI (1.4%, no cap)",r.sdi]]:[])
+        .concat(state==="NY"?[["NYC / Yonkers tax",r.cityTax],
+          ["NY Paid Family Leave (0.452%, capped)",r.pfl],
+          ["NY SDI (optional, max $0.60/week)",r.sdi]]:[])
+        .concat([
         ["Social Security (6.2%)",r.socialSecurity],["Medicare (1.45%+)",r.medicare],
         ["Total deductions ("+r.effectiveRate+"% of gross)",r.totalDeductions],
         ["Take-home per year",r.netAnnual],["Take-home per month",r.netMonthly],
         ["Take-home biweekly (26 pays)",r.netBiweekly],["Take-home per week",r.netWeekly],
-        ["Take-home per hour (2,080 hrs)",r.netHourly]];
+        ["Take-home per hour (2,080 hrs)",r.netHourly]]);
       math=money(r.gross,cur)+" gross − "+money(r.federal,cur)+" federal − "+money(r.stateTax,cur)
         +" state − "+money(r.socialSecurity,cur)+" Social Security − "+money(r.medicare,cur)
         +" Medicare = "+money(r.netAnnual,cur)
         +" per year. 2027 estimate, standard deduction, no pre-tax deductions or credits; not tax advice.";
     }
     resultBox(out,money(r.netAnnual,cur),"Estimated take-home pay per year ("+money(r.netBiweekly,cur)+" biweekly)",pairs,cur,math);
+  }
+  root.addEventListener("input",update);root.addEventListener("change",update);update();
+}
+
+function initTipsOvertime(root){
+  var out=root.querySelector(".result-body");
+  function update(){
+    var joint=document.getElementById("to-status").value==="mfj";
+    var otPremium=num("to-ot-premium");
+    var otHours=num("to-ot-hours"),rate=num("to-rate");
+    if(otHours>0&&rate>0)otPremium=otHours*0.5*rate;
+    var r=calcTipsOvertime(num("to-tips"),otPremium,num("to-magi"),joint,
+      parseFloat(document.getElementById("to-marginal").value));
+    resultBox(out,money(r.totalDeduction,"USD"),"Estimated deduction (tips + overtime premium)",
+      [["Qualified tips deduction (cap $25,000)",r.tipsDeduction],
+       ["Qualified overtime premium deduction (cap "+money(r.overtimeCap,"USD")+")",r.overtimeDeduction],
+       ["Total deduction",r.totalDeduction],
+       ["Estimated federal tax saving at your marginal rate",r.taxSaving]],"USD",
+      "Deduction is capped, then reduced by $100 for each full $1,000 of MAGI over "
+      +(joint?"$300,000":"$150,000")+". It lowers taxable income for 2025–2028; "
+      +"Social Security and Medicare tax still apply. Estimate only, not tax advice.");
+  }
+  root.addEventListener("input",update);root.addEventListener("change",update);update();
+}
+function initBonus(root){
+  var out=root.querySelector(".result-body");
+  function update(){
+    var mode=document.getElementById("bn-mode").value;
+    var amount=num("bn-bonus")+num("bn-commission");
+    var target=mode==="grossup"?num("bn-target"):0;
+    var r=calcBonus(amount,num("bn-ytd"),num("bn-state-rate")/100,target);
+    resultBox(out,money(r.net,"USD"),mode==="grossup"?"Net bonus after withholding (gross-up)":"Estimated net bonus / commission",
+      [["Gross supplemental pay",r.gross],
+       ["Federal withholding (22% flat, 37% over $1M)",r.federal],
+       ["Social Security (6.2% to wage base)",r.socialSecurity],
+       ["Medicare (1.45% + 0.9% over $200k)",r.medicare],
+       ["State withholding (your rate)",r.state],
+       ["Total withheld ("+r.effectiveRate+"%)",r.totalWithheld],
+       ["Net amount",r.net]],"USD",
+      "The 22% is withholding, not a special bonus tax — final tax is at your normal "
+      +"rates on your tax return. Estimate only, not tax advice.");
+  }
+  root.addEventListener("input",update);root.addEventListener("change",update);update();
+}
+function initTwoJobs(root){
+  var out=root.querySelector(".result-body");
+  function update(){
+    var periods=parseInt(document.getElementById("tj-periods").value,10);
+    var r=calcTwoJobs(num("tj-job1"),num("tj-job2"),
+      document.getElementById("tj-status").value,periods);
+    resultBox(out,money(r.perPaycheck,"USD"),"Extra withholding per paycheck (W-4 Step 4(c))",
+      [["Higher-paying job (annual taxable wages)",r.higherJob],
+       ["Lower-paying job (annual taxable wages)",r.lowerJob],
+       ["Annual extra tax (Multiple Jobs Worksheet)",r.annualExtra],
+       ["Extra per paycheck (Step 4(c))",r.perPaycheck]],"USD",
+      "From the 2027 Form W-4 Multiple Jobs Worksheet table. Enter the per-paycheck "
+      +"amount in Step 4(c) of the highest-paying job's W-4. Estimate only; the IRS "
+      +"Tax Withholding Estimator is more precise. Not tax advice.");
   }
   root.addEventListener("input",update);root.addEventListener("change",update);update();
 }
@@ -563,6 +799,9 @@ document.querySelectorAll("[data-calc]").forEach(function(root){
   else if(kind==="shift-diff")initShiftDiff(root);
   else if(kind==="raise")initRaise(root);
   else if(kind==="take-home")initTakeHome(root);
+  else if(kind==="tips-overtime")initTipsOvertime(root);
+  else if(kind==="bonus")initBonus(root);
+  else if(kind==="two-jobs")initTwoJobs(root);
   addResultActions(root);
 });
 })();

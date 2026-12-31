@@ -1,6 +1,6 @@
 # SHC Tools — Shift Hours Calculator
 
-> Free hourly-pay calculators, tools, and plain-English guides for hourly and shift workers in the United States and Canada. Every calculator shows the math, runs in the browser, and needs no sign-up. Contact: support@shctools.in. Last updated: 2026-12-30.
+> Free hourly-pay calculators, tools, and plain-English guides for hourly and shift workers in the United States and Canada. Every calculator shows the math, runs in the browser, and needs no sign-up. Contact: support@shctools.in. Last updated: 2026-12-31.
 
 ## Calculators
 - [Time Card Calculator](https://shctools.in/time-card-calculator): Clock in and out, subtract unpaid breaks, and see paid hours and gross pay.
@@ -27,6 +27,13 @@
 - [Alberta Take-Home Pay Calculator](https://shctools.in/alberta-take-home-pay-calculator): 2027 salary after federal and Alberta tax, CPP, CPP2, and EI.
 - [British Columbia Take-Home Pay Calculator](https://shctools.in/british-columbia-take-home-pay-calculator): 2027 salary after federal and BC tax, CPP, CPP2, and EI.
 
+- [California Paycheck Calculator](https://shctools.in/california-paycheck-calculator): 2027 take-home pay with California income tax and 1.4% SDI.
+- [New York Paycheck Calculator](https://shctools.in/new-york-paycheck-calculator): 2027 NY State, NYC and Yonkers take-home pay with Paid Family Leave.
+- [No Tax on Tips & Overtime Calculator](https://shctools.in/no-tax-on-tips-overtime-calculator): 2025-2028 qualified tips (up to $25,000) and overtime premium (up to $12,500) deduction estimator.
+- [Bonus & Commission Tax Calculator](https://shctools.in/bonus-tax-calculator): 22% supplemental withholding, FICA, net pay and gross-up.
+- [Two Jobs Tax Calculator](https://shctools.in/two-jobs-tax-calculator): 2027 Form W-4 Multiple Jobs Worksheet extra withholding per paycheck.
+- [Quebec Take-Home Pay Calculator](https://shctools.in/quebec-take-home-pay-calculator): 2027 federal tax with 16.5% abatement, Quebec tax, QPP, QPP2, EI and QPIP.
+
 ## Free Tools
 - [Weekly Timesheet Generator](https://shctools.in/timesheet-generator): Make a printable weekly timesheet with total and overtime hours.
 - [Shift Schedule Maker](https://shctools.in/shift-schedule-maker): Build and print a weekly shift schedule for your team.
@@ -39,6 +46,9 @@
 - [Pay Frequency Laws by State](https://shctools.in/pay-frequency-laws-by-state): How often employers must pay hourly workers in each state.
 - [PTO Request Email Generator](https://shctools.in/pto-request-email-generator): Generate a polite time-off request email plus a short chat version.
 - [Shift Swap Request Generator](https://shctools.in/shift-swap-request-generator): Generate a shift swap request message or email.
+
+- [Tipped Minimum Wage by State](https://shctools.in/tipped-minimum-wage-by-state): Cash wage, tip credit, make-up pay calculator and tip tracker.
+- [Paid Sick Leave by State](https://shctools.in/paid-sick-leave-by-state): Accrual rates, caps, waiting periods and accrual calculator.
 
 ## Guides
 - [How Overtime Pay Is Calculated](https://shctools.in/blog/how-overtime-pay-is-calculated): The federal 40-hour rule, time-and-a-half, and a worked timesheet example.
@@ -54,6 +64,8 @@
 - [GST vs HST vs PST/QST by Province](https://shctools.in/blog/gst-vs-hst-vs-pst-qst-by-province): Combined sales tax rates with receipt examples.
 - [No State Income Tax States Compared (2027)](https://shctools.in/blog/no-state-income-tax-states-compared): Texas, Florida, and Washington take-home pay compared.
 - [Alberta vs British Columbia Take-Home Pay Compared (2027)](https://shctools.in/blog/alberta-vs-british-columbia-take-home-pay): Provincial tax compared side by side.
+
+- [No Tax on Tips and Overtime Explained](https://shctools.in/blog/no-tax-on-tips-and-overtime-explained): Caps, eligibility, phase-outs and W-2 codes TP/TT.
 
 ## Site
 - [Blog & Guides](https://shctools.in/blog)

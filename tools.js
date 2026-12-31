@@ -400,6 +400,114 @@ function initShiftSwap(root){
   root.addEventListener("input",update);root.addEventListener("change",update);update();
 }
 
+
+/* ---------- Tipped minimum wage lookup + make-up pay + tip tracker ---------- */
+function initTipped(root){
+  var select=root.querySelector(".law-select"),result=root.querySelector(".law-result");
+  var table=document.querySelector(".law-table");
+  function rowFor(state){
+    var found=null;
+    table.querySelectorAll("tbody tr").forEach(function(tr){
+      if(tr.getAttribute("data-state")===state)found=tr;
+    });
+    return found;
+  }
+  function update(){
+    var row=rowFor(select.value); if(!row)return;
+    var minW=parseFloat(row.getAttribute("data-min")),cash=parseFloat(row.getAttribute("data-cash"));
+    var hours=parseFloat(root.querySelector("#tw-hours").value)||0;
+    var tips=parseFloat(root.querySelector("#tw-tips").value)||0;
+    var cashPay=cash*hours, floor=minW*hours;
+    var makeup=Math.max(0,floor-cashPay-tips);
+    var total=cashPay+tips+makeup;
+    var cells=[].map.call(row.querySelectorAll("td"),function(td){return td.textContent.trim();});
+    result.innerHTML='<p class="big">'+escHtml(select.value)+'</p><table>'
+      +'<tr><td>Regular minimum wage</td><td>'+escHtml(cells[0])+'</td></tr>'
+      +'<tr><td>Tipped cash wage</td><td>'+escHtml(cells[1])+'</td></tr>'
+      +'<tr><td>Maximum tip credit</td><td>'+escHtml(cells[2])+'</td></tr>'
+      +'<tr><td>Cash wages ('+fmtH(hours)+' hrs)</td><td>'+money(cashPay)+'</td></tr>'
+      +'<tr><td>Tips you entered</td><td>'+money(tips)+'</td></tr>'
+      +'<tr><td>Employer make-up pay owed</td><td>'+money(makeup)+'</td></tr>'
+      +'<tr><td>Total for the period</td><td>'+money(total)+'</td></tr></table>'
+      +'<p class="muted">If cash wage + tips is below the regular minimum wage for the hours worked, the employer must make up the difference. Estimate only, not legal advice.</p>';
+  }
+  /* tip tracker (localStorage only) */
+  var KEY="shc-tip-tracker-v1";
+  var status=root.querySelector("#tt-status"),summary=root.querySelector("#tt-summary");
+  function load(){try{return JSON.parse(localStorage.getItem(KEY))||[];}catch(e){return [];}}
+  function save(v){try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){}}
+  var entries=load();
+  function renderTracker(){
+    var now=Date.now(),ws=weekStart(now);
+    var weekTips=0,weekHours=0,monthTips=0;
+    var d=new Date(now);
+    entries.forEach(function(e){
+      if(e.ts>=ws&&e.ts<ws+7*86400000){weekTips+=e.tips;weekHours+=e.hours;}
+      var ed=new Date(e.ts);
+      if(ed.getFullYear()===d.getFullYear()&&ed.getMonth()===d.getMonth())monthTips+=e.tips;
+    });
+    var html='<table><tr><td>Tips this week (Mon–Sun)</td><td>'+money(weekTips)+'</td></tr>'
+      +'<tr><td>Hours this week</td><td>'+fmtH(weekHours)+' hrs</td></tr>'
+      +'<tr><td>Tips per hour this week</td><td>'+(weekHours>0?money(weekTips/weekHours):"—")+'</td></tr>'
+      +'<tr><td>Tips this month</td><td>'+money(monthTips)+'</td></tr></table>';
+    if(entries.length){
+      html+='<div class="table-wrap"><table><thead><tr><th>Date</th><th>Tips</th><th>Hours</th></tr></thead><tbody>';
+      entries.slice(-10).reverse().forEach(function(e){
+        html+='<tr><td>'+fmtDate(new Date(e.ts))+'</td><td>'+money(e.tips)+'</td><td>'+fmtH(e.hours)+'</td></tr>';
+      });
+      html+='</tbody></table></div>';
+    }else{html+='<p class="muted">No tip entries yet. Add today\'s tips above.</p>';}
+    summary.innerHTML=html;
+  }
+  root.querySelector("#tt-add").addEventListener("click",function(){
+    var tips=parseFloat(root.querySelector("#tt-tips").value)||0;
+    var hours=parseFloat(root.querySelector("#tt-hours").value)||0;
+    if(tips<=0){status.textContent="Enter a tip amount first.";return;}
+    entries.push({ts:Date.now(),tips:tips,hours:hours});save(entries);
+    status.textContent="Saved in this browser only.";renderTracker();
+  });
+  root.querySelector("#tt-clear").addEventListener("click",function(){
+    if(window.confirm("Delete all tip entries saved in this browser?")){
+      entries=[];save(entries);status.textContent="Cleared.";renderTracker();
+    }
+  });
+  root.addEventListener("input",update);root.addEventListener("change",update);
+  update();renderTracker();
+}
+
+/* ---------- Paid sick leave lookup + accrual calculator ---------- */
+function initSickLeave(root){
+  var select=root.querySelector(".law-select"),result=root.querySelector(".law-result");
+  var table=document.querySelector(".law-table");
+  function update(){
+    var row=null;
+    table.querySelectorAll("tbody tr").forEach(function(tr){
+      if(tr.getAttribute("data-state")===select.value)row=tr;
+    });
+    if(!row)return;
+    var cells=[].map.call(row.querySelectorAll("td"),function(td){return td.textContent.trim();});
+    var divisor=parseFloat(row.getAttribute("data-divisor"))||0;
+    var cap=parseFloat(row.getAttribute("data-cap"))||0;
+    var hoursWeek=parseFloat(root.querySelector("#sl-hours").value)||0;
+    var weeks=parseFloat(root.querySelector("#sl-weeks").value)||52;
+    var accrued=divisor>0?(hoursWeek*weeks)/divisor:0;
+    var capped=cap>0?Math.min(accrued,cap):accrued;
+    var html='<p class="big">'+escHtml(select.value)+'</p><table>'
+      +'<tr><td>Accrual rate</td><td>'+escHtml(cells[0])+'</td></tr>'
+      +'<tr><td>Annual cap</td><td>'+escHtml(cells[1])+'</td></tr>'
+      +'<tr><td>Waiting period</td><td>'+escHtml(cells[2])+'</td></tr>'
+      +'<tr><td>Employer size / notes</td><td>'+escHtml(cells[3])+'</td></tr>';
+    if(divisor>0){
+      html+='<tr><td>You earn per week</td><td>'+fmtH(hoursWeek/divisor)+' hrs</td></tr>'
+        +'<tr><td>Earned in '+fmtH(weeks)+' weeks</td><td>'+fmtH(capped)+' hrs'
+        +(cap>0&&accrued>cap?" (capped)":"")+'</td></tr>';
+    }
+    html+='</table><p class="muted">Estimate based on the state accrual rate. Frontloading, carryover and local ordinances can change your balance. Not legal advice.</p>';
+    result.innerHTML=html;
+  }
+  root.addEventListener("input",update);root.addEventListener("change",update);update();
+}
+
 if(typeof document!=="undefined"){
   document.querySelectorAll("[data-tool]").forEach(function(root){
     var kind=root.getAttribute("data-tool");
@@ -411,6 +519,8 @@ if(typeof document!=="undefined"){
     else if(kind==="lookup")initLookup(root);
     else if(kind==="pto-email")initPtoEmail(root);
     else if(kind==="shift-swap")initShiftSwap(root);
+    else if(kind==="tipped")initTipped(root);
+    else if(kind==="sickleave")initSickLeave(root);
   });
 }
 if(typeof module!=="undefined"&&module.exports){
