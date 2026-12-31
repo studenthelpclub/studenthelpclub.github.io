@@ -33,6 +33,11 @@
 - [Bonus & Commission Tax Calculator](https://shctools.in/bonus-tax-calculator): 22% supplemental withholding, FICA, net pay and gross-up.
 - [Two Jobs Tax Calculator](https://shctools.in/two-jobs-tax-calculator): 2027 Form W-4 Multiple Jobs Worksheet extra withholding per paycheck.
 - [Quebec Take-Home Pay Calculator](https://shctools.in/quebec-take-home-pay-calculator): 2027 federal tax with 16.5% abatement, Quebec tax, QPP, QPP2, EI and QPIP.
+- [Pennsylvania Paycheck Calculator](https://shctools.in/pennsylvania-paycheck-calculator): 2027 take-home pay with PA flat 3.07% tax, local EIT and Philadelphia wage tax.
+- [Michigan Paycheck Calculator](https://shctools.in/michigan-paycheck-calculator): 2027 take-home pay with Michigan flat 4.25% tax, personal exemption and city tax option.
+- [Arizona Paycheck Calculator](https://shctools.in/arizona-paycheck-calculator): 2027 take-home pay with Arizona flat 2.5% tax.
+- [Canada Stat Holiday Pay Calculator](https://shctools.in/canada-stat-holiday-pay-calculator): Statutory holiday pay and vacation pay formulas, eligibility and calculator for every province plus federal.
+- [Canada EI Calculator](https://shctools.in/canada-ei-calculator): 2027 Employment Insurance estimate, 55% of insurable earnings up to $749/week.
 
 ## Free Tools
 - [Weekly Timesheet Generator](https://shctools.in/timesheet-generator): Make a printable weekly timesheet with total and overtime hours.
@@ -49,8 +54,13 @@
 
 - [Tipped Minimum Wage by State](https://shctools.in/tipped-minimum-wage-by-state): Cash wage, tip credit, make-up pay calculator and tip tracker.
 - [Paid Sick Leave by State](https://shctools.in/paid-sick-leave-by-state): Accrual rates, caps, waiting periods and accrual calculator.
+- [Wage Claim Finder](https://shctools.in/wage-claim-finder): Where to file an unpaid wage claim in every US state, deadlines and caps, plus demand letter generator.
+- [Resignation Letter Generator](https://shctools.in/resignation-letter-generator): Two weeks' notice, one week or immediate resignation letters plus short version.
+- [Availability Form Generator](https://shctools.in/availability-form-generator): Weekly availability statement for job applications and shift work.
+- [Tax Deadlines Calendar 2027](https://shctools.in/tax-deadlines-calendar): US and Canada 2027 tax dates: W-2, T4, Tax Day, RRSP, estimated tax.
 
 ## Guides
+- [How to Read a W-2 and T4](https://shctools.in/blog/how-to-read-w2-and-t4): Every W-2 and T4 box explained, checks before filing.
 - [How Overtime Pay Is Calculated](https://shctools.in/blog/how-overtime-pay-is-calculated): The federal 40-hour rule, time-and-a-half, and a worked timesheet example.
 - [California Daily Overtime vs Federal Weekly Overtime](https://shctools.in/blog/california-daily-overtime-vs-federal): Why the same week can pay more in California, with side-by-side examples.
 - [Biweekly vs Semi-Monthly Pay: 26 vs 24 Paychecks](https://shctools.in/blog/biweekly-vs-semi-monthly-pay): Why biweekly and semi-monthly paychecks are different sizes.

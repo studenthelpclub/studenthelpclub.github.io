@@ -508,6 +508,174 @@ function initSickLeave(root){
   root.addEventListener("input",update);root.addEventListener("change",update);update();
 }
 
+
+/* ---------- Resignation letter generator ---------- */
+function buildResignation(f){
+  var name=(f.name||"").trim()||"[Your name]";
+  var manager=(f.manager||"").trim()||"[Manager's name]";
+  var company=(f.company||"").trim();
+  var position=(f.position||"").trim()||"[your position]";
+  var last=niceDate(f.lastDay)||"[your last day]";
+  var notice=f.notice||"two-weeks";
+  var lines=["Subject: Resignation - "+name,"","Dear "+manager+",",""];
+  if(notice==="immediate"){
+    lines.push("I am writing to resign from my position as "+position+(company?" at "+company:"")+", effective immediately. My last day will be "+last+".");
+  }else if(notice==="one-week"){
+    lines.push("I am writing to resign from my position as "+position+(company?" at "+company:"")+". My last day will be "+last+", one week from today.");
+  }else{
+    lines.push("I am writing to resign from my position as "+position+(company?" at "+company:"")+". My last day will be "+last+", two weeks from today.");
+  }
+  if((f.reason||"").trim())lines.push("",f.reason.trim());
+  lines.push("","Thank you for the opportunity to work with the team and for everything I have learned here. I will do my best to hand over my shifts and duties before I leave, and I am happy to help train whoever takes over my schedule.",
+    "","Please let me know what you need from me for the final schedule and my final paycheck.","",
+    "Sincerely,",name);
+  var short="Hi "+manager+", I am resigning from my position as "+position+". My last day will be "+last+". Thank you for the opportunity - I will help hand over my shifts before I leave. - "+name;
+  return {full:lines.join("\n"),short:short};
+}
+function initResignation(root){
+  var out=root.querySelector("#rs-output"),shortOut=root.querySelector("#rs-short"),status=root.querySelector("#rs-status");
+  function fields(){return {name:root.querySelector("#rs-name").value,manager:root.querySelector("#rs-manager").value,
+    company:root.querySelector("#rs-company").value,position:root.querySelector("#rs-position").value,
+    lastDay:root.querySelector("#rs-lastday").value,notice:root.querySelector("#rs-notice").value,
+    reason:root.querySelector("#rs-reason").value};}
+  function update(){var r=buildResignation(fields());out.value=r.full;shortOut.value=r.short;}
+  root.querySelector("#rs-copy").addEventListener("click",function(){copyText(out.value,status);});
+  root.querySelector("#rs-copy-short").addEventListener("click",function(){copyText(shortOut.value,status);});
+  var printBtn=root.querySelector("#rs-print");
+  if(printBtn)printBtn.addEventListener("click",function(){window.print();});
+  root.addEventListener("input",update);root.addEventListener("change",update);update();
+}
+
+/* ---------- Availability form generator ---------- */
+function buildAvailability(f){
+  var name=(f.name||"").trim()||"[Your name]";
+  var manager=(f.manager||"").trim()||"[Manager's name]";
+  var position=(f.position||"").trim();
+  var start=niceDate(f.start)||"";
+  var lines=["Subject: Availability Update - "+name,"","Hi "+manager+",","",
+    "Here is my availability"+(position?" for "+position+" shifts":"")+(start?", starting "+start:"")+":",""];
+  DAYS.forEach(function(d,i){
+    var v=(f.days&&f.days[i]||"").trim();
+    lines.push(d+": "+(v||"Not available"));
+  });
+  if((f.notes||"").trim())lines.push("",f.notes.trim());
+  lines.push("","Please let me know if you need anything else. Thank you!","","Best regards,",name);
+  var avail=DAYS.map(function(d,i){var v=(f.days&&f.days[i]||"").trim();return v?d.slice(0,3)+" "+v:null;})
+    .filter(Boolean).join(", ");
+  var short="Hi "+manager+", my availability"+(start?" from "+start:"")+": "+(avail||"[add your days]")+". Thanks, "+name;
+  return {full:lines.join("\n"),short:short};
+}
+function initAvailability(root){
+  var out=root.querySelector("#av-output"),shortOut=root.querySelector("#av-short"),status=root.querySelector("#av-status");
+  var ids=["#av-mon","#av-tue","#av-wed","#av-thu","#av-fri","#av-sat","#av-sun"];
+  function fields(){return {name:root.querySelector("#av-name").value,manager:root.querySelector("#av-manager").value,
+    position:root.querySelector("#av-position").value,start:root.querySelector("#av-start").value,
+    notes:root.querySelector("#av-notes").value,
+    days:ids.map(function(id){return root.querySelector(id).value;})};}
+  function update(){var r=buildAvailability(fields());out.value=r.full;shortOut.value=r.short;}
+  root.querySelector("#av-copy").addEventListener("click",function(){copyText(out.value,status);});
+  root.querySelector("#av-copy-short").addEventListener("click",function(){copyText(shortOut.value,status);});
+  var printBtn=root.querySelector("#av-print");
+  if(printBtn)printBtn.addEventListener("click",function(){window.print();});
+  root.addEventListener("input",update);root.addEventListener("change",update);update();
+}
+
+/* ---------- Unpaid wages demand letter generator ---------- */
+function buildDemandLetter(f){
+  var name=(f.name||"").trim()||"[Your name]";
+  var employer=(f.employer||"").trim()||"[Employer / manager name]";
+  var amount=parseFloat(f.amount)||0;
+  var period=(f.period||"").trim()||"[pay period / dates worked]";
+  var due=niceDate(f.due)||"[date payment was due]";
+  var lines=["Subject: Request for Payment of Unpaid Wages - "+name,"","Dear "+employer+",","",
+    "I am writing to request payment of unpaid wages of "+money(amount)+" for work during "+period+". This payment was due on "+due+" and I have not received it.",
+    "","Please pay the full amount owed, or contact me in writing with an explanation and a payment date. I have kept records of my hours and pay, and I hope we can resolve this quickly and directly.",
+    "","If I do not hear back, I may file a wage claim with the state labor agency or the U.S. Department of Labor Wage and Hour Division.",
+    "","Thank you for your prompt attention to this matter.","","Sincerely,",name];
+  var short="Hi "+employer+", I am still owed "+money(amount)+" in unpaid wages for "+period+", due "+due+". Please let me know when this will be paid. Thank you, "+name;
+  return {full:lines.join("\n"),short:short};
+}
+function initDemandLetter(root){
+  var out=root.querySelector("#wc-output"),shortOut=root.querySelector("#wc-short"),status=root.querySelector("#wc-status");
+  function fields(){return {name:root.querySelector("#wc-name").value,employer:root.querySelector("#wc-employer").value,
+    amount:root.querySelector("#wc-amount").value,period:root.querySelector("#wc-period").value,
+    due:root.querySelector("#wc-due").value};}
+  function update(){var r=buildDemandLetter(fields());out.value=r.full;shortOut.value=r.short;}
+  root.querySelector("#wc-copy").addEventListener("click",function(){copyText(out.value,status);});
+  root.querySelector("#wc-copy-short").addEventListener("click",function(){copyText(shortOut.value,status);});
+  root.addEventListener("input",update);root.addEventListener("change",update);update();
+}
+
+
+/* ---------- Canada statutory holiday + vacation pay ---------- */
+function statHolidayPay(type,wages,vacationPay,daysWorked,rate,avgHours){
+  wages=Math.max(0,+wages||0); vacationPay=Math.max(0,+vacationPay||0);
+  daysWorked=Math.max(0,+daysWorked||0); rate=Math.max(0,+rate||0); avgHours=Math.max(0,+avgHours||0);
+  if(type==="divide20")return (wages+vacationPay)/20;
+  if(type==="percent5")return 0.05*(wages+vacationPay);
+  if(type==="avgday")return daysWorked>0?(wages+vacationPay)/daysWorked:0;
+  if(type==="nl")return rate*avgHours;
+  return 0;
+}
+function vacationPayCalc(annualGross,years,rate1,rate2,thresholdYears,rate3,threshold3){
+  var rate=rate1;
+  if(threshold3&&years>=threshold3)rate=rate3;
+  else if(years>=thresholdYears)rate=rate2;
+  return {rate:rate,amount:Math.max(0,+annualGross||0)*rate/100};
+}
+function initStatHoliday(root){
+  var select=root.querySelector(".law-select"),result=root.querySelector(".law-result");
+  var table=document.querySelector(".law-table");
+  function num(id){var el=root.querySelector(id);var v=el?parseFloat(el.value):0;return isNaN(v)||v<0?0:v;}
+  function update(){
+    var row=null;
+    table.querySelectorAll("tbody tr").forEach(function(tr){
+      if(tr.getAttribute("data-state")===select.value)row=tr;
+    });
+    if(!row)return;
+    var cells=[].map.call(row.querySelectorAll("td"),function(td){return td.textContent.trim();});
+    var type=row.getAttribute("data-type");
+    var pay=statHolidayPay(type,num("#sh-wages"),num("#sh-vacation"),num("#sh-days"),num("#sh-rate"),num("#sh-avghours"));
+    var vac=vacationPayCalc(num("#sh-annual"),num("#sh-years"),
+      parseFloat(row.getAttribute("data-vac1")),parseFloat(row.getAttribute("data-vac2")),
+      parseFloat(row.getAttribute("data-vac-years")),
+      parseFloat(row.getAttribute("data-vac3")||"0"),parseFloat(row.getAttribute("data-vac-years3")||"0"));
+    result.innerHTML='<p class="big">'+escHtml(select.value)+'</p><table>'
+      +'<tr><td>Statutory holiday pay formula</td><td>'+escHtml(cells[0])+'</td></tr>'
+      +'<tr><td>Eligibility</td><td>'+escHtml(cells[1])+'</td></tr>'
+      +'<tr><td>Vacation pay</td><td>'+escHtml(cells[2])+'</td></tr>'
+      +'<tr><td><strong>Estimated holiday pay for one day</strong></td><td><strong>'+money(pay,"CAD")+'</strong></td></tr>'
+      +'<tr><td>Vacation pay rate at your years of service</td><td>'+vac.rate+'%</td></tr>'
+      +'<tr><td><strong>Estimated vacation pay on annual gross</strong></td><td><strong>'+money(vac.amount,"CAD")+'</strong></td></tr></table>'
+      +'<p class="muted">Estimate for most employees. Sector exemptions, commission rules and collective agreements can change the amount. If you work on the holiday, premium pay rules also apply. Not legal advice.</p>';
+  }
+  root.addEventListener("input",update);root.addEventListener("change",update);update();
+}
+
+/* ---------- Canada EI benefit estimator ---------- */
+function calcEI(weeklyInsurable){
+  var cappedWeekly=Math.min(Math.max(0,+weeklyInsurable||0),70800/52);
+  var benefit=Math.min(749,Math.round(0.55*cappedWeekly));
+  return {weeklyInsurable:Math.round(cappedWeekly*100)/100,weeklyBenefit:benefit,
+    biweekly:benefit*2,maxWeekly:749,atMax:benefit>=749};
+}
+function initEI(root){
+  var result=root.querySelector(".law-result");
+  function num(id){var el=root.querySelector(id);var v=el?parseFloat(el.value):0;return isNaN(v)||v<0?0:v;}
+  function update(){
+    var mode=root.querySelector("#ei-mode").value;
+    var weekly=mode==="annual"?num("#ei-amount")/52:num("#ei-amount");
+    var r=calcEI(weekly);
+    result.innerHTML='<table>'
+      +'<tr><td>Average insurable weekly earnings used</td><td>'+money(r.weeklyInsurable,"CAD")+'</td></tr>'
+      +'<tr><td><strong>Estimated weekly EI benefit (55%)</strong></td><td><strong>'+money(r.weeklyBenefit,"CAD")+'</strong></td></tr>'
+      +'<tr><td>Estimated biweekly payment</td><td>'+money(r.biweekly,"CAD")+'</td></tr>'
+      +'<tr><td>2027 maximum weekly benefit</td><td>'+money(r.maxWeekly,"CAD")+(r.atMax?" (you are at the maximum)":"")+'</td></tr></table>'
+      +'<p class="muted">Estimate only. Service Canada uses your best weeks of earnings, your regional unemployment rate, and your insurable hours to set the amount and duration (14–45 weeks). EI is taxable. The one-week waiting period is waived for new claims starting March 30, 2025 to October 9, 2027.</p>';
+  }
+  root.addEventListener("input",update);root.addEventListener("change",update);update();
+}
+
 if(typeof document!=="undefined"){
   document.querySelectorAll("[data-tool]").forEach(function(root){
     var kind=root.getAttribute("data-tool");
@@ -521,9 +689,14 @@ if(typeof document!=="undefined"){
     else if(kind==="shift-swap")initShiftSwap(root);
     else if(kind==="tipped")initTipped(root);
     else if(kind==="sickleave")initSickLeave(root);
+    else if(kind==="resignation")initResignation(root);
+    else if(kind==="availability")initAvailability(root);
+    else if(kind==="wageclaim")initDemandLetter(root);
+    else if(kind==="statholiday")initStatHoliday(root);
+    else if(kind==="ei")initEI(root);
   });
 }
 if(typeof module!=="undefined"&&module.exports){
-  module.exports={paidHours:paidHours,timesheetTotals:timesheetTotals,parseShift:parseShift,payDates:payDates,threePaycheckMonths:threePaycheckMonths,entryHours:entryHours,trackerTotals:trackerTotals,buildPtoEmail:buildPtoEmail,buildShiftSwap:buildShiftSwap,niceDate:niceDate};
+  module.exports={paidHours:paidHours,timesheetTotals:timesheetTotals,parseShift:parseShift,payDates:payDates,threePaycheckMonths:threePaycheckMonths,entryHours:entryHours,trackerTotals:trackerTotals,buildPtoEmail:buildPtoEmail,buildShiftSwap:buildShiftSwap,buildResignation:buildResignation,buildAvailability:buildAvailability,buildDemandLetter:buildDemandLetter,statHolidayPay:statHolidayPay,vacationPayCalc:vacationPayCalc,calcEI:calcEI,niceDate:niceDate};
 }
 })();

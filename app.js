@@ -161,7 +161,7 @@ function calcUsTakeHome(gross,status,state,opts){
   var ss=US_2027.ssRate*Math.min(gross,US_2027.ssWageBase);
   var medicare=US_2027.medicareRate*gross
     +US_2027.addlMedicareRate*Math.max(0,gross-US_2027.addlThreshold[status]);
-  var stateTax=0, waCares=0, paidLeave=0, sdi=0, cityTax=0, pfl=0;
+  var stateTax=0, waCares=0, paidLeave=0, sdi=0, cityTax=0, pfl=0, localTax=0;
   if(state==="IL"){
     var exemption=(status==="mfj"?6050:3025);
     if(gross>(status==="mfj"?500000:250000))exemption=0;
@@ -213,15 +213,34 @@ function calcUsTakeHome(gross,status,state,opts){
     }
     pfl=Math.min(0.00452*gross,451.81);
     sdi=opts.nySdi?Math.min(0.005*gross,31.20):0;
+  } else if(state==="PA"){
+    /* Flat 3.07%, no standard deduction/exemption. Local EIT (Act 32) is
+       typically 1% combined; Philadelphia wage tax replaces EIT there. */
+    stateTax=0.0307*gross;
+    if(opts.philly==="resident")localTax=0.03735*gross;
+    else if(opts.philly==="nonresident")localTax=0.03425*gross;
+    else localTax=(opts.localRate||0)*gross;
+  } else if(state==="MI"){
+    /* Flat 4.25%; personal exemption $6,100 per person for 2027 (indexed;
+       $5,900 in 2026). City tax optional via opts.localRate. */
+    var miExemption=6100*(status==="mfj"?2:1);
+    stateTax=0.0425*Math.max(0,gross-miExemption);
+    localTax=(opts.localRate||0)*gross;
+  } else if(state==="AZ"){
+    /* Flat 2.5%. AZ standard deduction tracks the federal amount by statute;
+       2027 amounts estimated equal to federal ($16,600/$33,200/$24,925),
+       latest ADOR-published is 2026 ($16,100/$32,200/$24,150). */
+    var azDed={single:16600,mfj:33200,hoh:24925}[status];
+    stateTax=0.025*Math.max(0,gross-azDed);
   } else if(state==="OH"){
     var per=gross<=40000?2400:(gross<=80000?2150:(gross<500000?1900:0));
     var ohTaxable=Math.max(0,gross-per*(status==="mfj"?2:1));
     stateTax=ohTaxable>26050?332+0.0275*(ohTaxable-26050):0;
   }
-  var net=gross-federal-ss-medicare-stateTax-sdi-cityTax-pfl;
+  var net=gross-federal-ss-medicare-stateTax-sdi-cityTax-pfl-localTax;
   return {gross:round2(gross),taxable:round2(taxable),federal:round2(federal),
     socialSecurity:round2(ss),medicare:round2(medicare),stateTax:round2(stateTax),
-    waCares:round2(waCares),paidLeave:round2(paidLeave),sdi:round2(sdi),cityTax:round2(cityTax),pfl:round2(pfl),
+    waCares:round2(waCares),paidLeave:round2(paidLeave),sdi:round2(sdi),cityTax:round2(cityTax),pfl:round2(pfl),localTax:round2(localTax),
     totalDeductions:round2(gross-net),netAnnual:round2(net),netMonthly:round2(net/12),
     netBiweekly:round2(net/26),netWeekly:round2(net/52),
     netHourly:round2(net/2080),effectiveRate:gross>0?round2((gross-net)/gross*100):0};
@@ -683,14 +702,19 @@ function initTakeHome(root){
       var yrEl=document.getElementById("th-yonkers-resident"); if(yrEl)opts.yonkersResident=yrEl.checked;
       var ynEl=document.getElementById("th-yonkers-nonresident"); if(ynEl)opts.yonkersNonresident=ynEl.checked;
       var sdiEl=document.getElementById("th-ny-sdi"); if(sdiEl)opts.nySdi=sdiEl.checked;
+      var lrEl=document.getElementById("th-local-rate"); if(lrEl)opts.localRate=(parseFloat(lrEl.value)||0)/100;
+      var phEl=document.getElementById("th-philly"); if(phEl)opts.philly=phEl.value;
       r=calcUsTakeHome(gross,document.getElementById("th-status").value,state,opts);
       var stateLabel={IL:"Illinois income tax (4.95%)",NC:"North Carolina income tax (3.49%)",
         GA:"Georgia income tax (4.99%)",OH:"Ohio income tax (state only, local taxes excluded)",
         WA:"Washington premiums (WA Cares + Paid Leave)",
-        CA:"California income tax",NY:"New York State income tax"}[state]||"State income tax";
+        CA:"California income tax",NY:"New York State income tax",
+        PA:"Pennsylvania income tax (3.07%)",MI:"Michigan income tax (4.25%)",
+        AZ:"Arizona income tax (2.5%)"}[state]||"State income tax";
       pairs=[["Gross pay per year",r.gross],["Federal income tax",r.federal],
         [stateLabel,r.stateTax]]
         .concat(state==="CA"?[["California SDI (1.4%, no cap)",r.sdi]]:[])
+        .concat((state==="PA"||state==="MI")?[["Local tax (EIT / city / Philadelphia)",r.localTax]]:[])
         .concat(state==="NY"?[["NYC / Yonkers tax",r.cityTax],
           ["NY Paid Family Leave (0.452%, capped)",r.pfl],
           ["NY SDI (optional, max $0.60/week)",r.sdi]]:[])
