@@ -92,6 +92,22 @@
 
 - [No Tax on Tips and Overtime Explained](https://shctools.in/blog/no-tax-on-tips-and-overtime-explained): Caps, eligibility, phase-outs and W-2 codes TP/TT.
 
+## PDF & Image Tools (free, files stay in browser)
+- [Pdf Tools](https://shctools.in/pdf-tools)
+- [Merge Pdf](https://shctools.in/merge-pdf)
+- [Split Pdf](https://shctools.in/split-pdf)
+- [Extract Pdf Pages](https://shctools.in/extract-pdf-pages)
+- [Rotate Pdf](https://shctools.in/rotate-pdf)
+- [Jpg To Pdf](https://shctools.in/jpg-to-pdf)
+- [Pdf To Jpg](https://shctools.in/pdf-to-jpg)
+- [Compress Pdf](https://shctools.in/compress-pdf)
+- [Add Page Numbers To Pdf](https://shctools.in/add-page-numbers-to-pdf)
+- [Pdf Watermark](https://shctools.in/pdf-watermark)
+- [Image Compressor](https://shctools.in/image-compressor)
+- [Image Resizer](https://shctools.in/image-resizer)
+- [Image Converter](https://shctools.in/image-converter)
+- [Crop Image](https://shctools.in/crop-image)
+
 ## Site
 - [Blog & Guides](https://shctools.in/blog)
 - [About](https://shctools.in/about)

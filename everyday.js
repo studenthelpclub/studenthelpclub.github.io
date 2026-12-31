@@ -21,6 +21,7 @@ function calcPercentage(pct, value, from, to){
 function calcEmi(principal, annualRatePct, years){
   var n = Math.round(years * 12), r = annualRatePct / 1200;
   if (!(principal > 0) || !(n > 0)) return null;
+  if (years > 100 || annualRatePct < 0 || annualRatePct > 100 || principal > 1e12) return null;
   var emi = r > 0 ? principal * r * Math.pow(1+r, n) / (Math.pow(1+r, n) - 1)
                   : principal / n;
   var balance = principal, totalInterest = 0, yearly = [], yInt = 0, yPrin = 0;
@@ -41,6 +42,8 @@ function calcEmi(principal, annualRatePct, years){
 
 /* ---------- Compound interest ---------- */
 function calcCompound(principal, monthly, annualRatePct, years, compoundsPerYear){
+  if (!(years >= 0) || years > 100 || annualRatePct < -50 || annualRatePct > 100 ||
+      principal < 0 || monthly < 0 || principal > 1e12 || monthly > 1e10) return null;
   var r = annualRatePct / 100, k = compoundsPerYear || 12;
   var balance = principal, contributed = principal, rows = [];
   var months = Math.round(years * 12);
@@ -110,9 +113,10 @@ function calcDateDiff(start, end, addDays){
   var ms = stripTime(end) - stripTime(start);
   var days = Math.round(ms / 86400000);
   var lo = days >= 0 ? start : end, hi = days >= 0 ? end : start;
-  var business = 0, cur = new Date(lo.getFullYear(), lo.getMonth(), lo.getDate());
   var total = Math.abs(days);
-  for (var i = 0; i < total; i++){
+  var business = Math.floor(total/7)*5;
+  var cur = new Date(lo.getFullYear(), lo.getMonth(), lo.getDate() + Math.floor(total/7)*7);
+  for (var i = 0; i < total % 7; i++){
     cur.setDate(cur.getDate() + 1);
     var dow = cur.getDay();
     if (dow !== 0 && dow !== 6) business++;
@@ -454,7 +458,7 @@ function qrMatrix(text){
 
 /* ================= DOM wiring ================= */
 function fmt(n, dec){
-  if (n == null || isNaN(n)) return "—";
+  if (n == null || !isFinite(n)) return "—";
   return Number(n).toLocaleString("en-US",
     {minimumFractionDigits: dec==null?2:dec, maximumFractionDigits: dec==null?2:dec});
 }
@@ -488,7 +492,7 @@ var HANDLERS = {
   emi: function(root){
     var sym = CURRENCIES[val("emi-currency")] || "$";
     var r = calcEmi(num("emi-principal"), num("emi-rate"), num("emi-years"));
-    if (!r){ setResult(root, "<p>Enter a loan amount and term above.</p>"); return; }
+    if (!r){ setResult(root, "<p>Enter a loan amount and term above (term up to 100 years, rate 0–100%).</p>"); return; }
     var rows = r.yearly.map(function(y){
       return "<tr><td>" + y.year + "</td><td>" + sym + fmt(y.principal,0) +
              "</td><td>" + sym + fmt(y.interest,0) + "</td><td>" + sym +
@@ -508,6 +512,7 @@ var HANDLERS = {
     var r = calcCompound(num("ci-principal")||0, num("ci-monthly")||0,
                          num("ci-rate")||0, num("ci-years")||0,
                          parseInt(val("ci-freq"),10)||12);
+    if (!r){ setResult(root, "<p>Enter amounts above (up to 100 years, rate −50% to 100%).</p>"); return; }
     var rows = r.rows.map(function(x){
       return "<tr><td>" + x.year + "</td><td>" + sym + fmt(x.contributed,0) +
              "</td><td>" + sym + fmt(x.interest,0) + "</td><td>" + sym +

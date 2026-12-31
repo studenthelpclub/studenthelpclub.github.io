@@ -321,7 +321,7 @@
       ]
     },
     {
-      "source": "/(style.css|app.js|theme.js|everyday.js|tools.js)",
+      "source": "/(style.css|app.js|theme.js|everyday.js|tools.js|pdftools.js|vendor/.*)",
       "headers": [
         {
           "key": "Cache-Control",
