@@ -36,7 +36,7 @@
 <div class="answer-box"><p>Turn photos and scans into one PDF — <strong>one image per page</strong>, in the order you choose. JPG, PNG, and WebP all work, and nothing is uploaded.</p></div>
 <p class="updated">Last updated: December 31, 2026 · By SHC Tools · Free, no sign-up, files stay in your browser</p></section>
 <section class="calculator" data-pdftool="jpg-to-pdf">
-<div class="calc-form"><h2>Create PDF</h2><div class="field"><label for="pt-files">Choose images (JPG/PNG/WebP, max 25 MB each)</label><input class="pt-files" id="pt-files" type="file" accept="image/*" multiple></div><ol class="pt-list"></ol><div class="field"><label for="pt-pagesize">Page size</label><select id="pt-pagesize"><option value="a4">A4</option><option value="letter">US Letter</option><option value="fit">Fit page to image</option></select></div><div class="field"><label for="pt-margin">Margin (points, 0–100)</label><input id="pt-margin" type="number" value="24" min="0" max="100"></div>
+<div class="calc-form"><h2>Create PDF</h2><div class="field"><label for="pt-files">Choose images — JPG, PNG, WebP, GIF, BMP, SVG, TIFF, HEIC (max 25 MB each)</label><input class="pt-files" id="pt-files" type="file" accept="image/*,.heic,.heif,.tif,.tiff,.svg,.avif,.bmp,.gif,.webp" multiple></div><ol class="pt-list"></ol><div class="field"><label for="pt-pagesize">Page size</label><select id="pt-pagesize"><option value="a4">A4</option><option value="letter">US Letter</option><option value="fit">Fit page to image</option></select></div><div class="field"><label for="pt-margin">Margin (points, 0–100)</label><input id="pt-margin" type="number" value="24" min="0" max="100"></div>
 <p><button type="button" class="button pt-run">Create PDF</button></p>
 <p class="muted">🔒 Private by design: your files are processed on this device and are never uploaded to SHC Tools or anyone else.</p></div>
 <div class="result" aria-live="polite"><h2>Result</h2><div class="result-body"><p>Choose a file to begin.</p></div></div>
@@ -44,7 +44,7 @@
 <!-- Future ad placement: below the tool, reserved so ads do not shift the result. -->
 <section class="section prose"><h2>How to use JPG to PDF</h2><ol><li>Choose one or more images. Add them in batches if needed.</li><li>Order them with ↑ and ↓ — this is the page order in the PDF.</li><li>Pick A4 or Letter for documents, or <strong>Fit page to image</strong> to keep each photo's exact shape.</li><li>Click <strong>Create PDF</strong>. Landscape images automatically get landscape pages.</li></ol>
 <h2>Frequently asked questions</h2><details><summary>Can I convert PNG or WebP too?</summary><p>Yes. Any image your browser can open — JPG, PNG, WebP, GIF — is converted. Transparency becomes white, as PDF pages here are white.</p></details><details><summary>How many images can I add?</summary><p>Up to 50 images, each up to 25 MB.</p></details><details><summary>Will my photos be uploaded?</summary><p>No. Conversion is done by your browser. ID photos and documents stay on your device.</p></details><details><summary>What margin should I use?</summary><p>24 points (about 8 mm) suits most documents. Use 0 for full-bleed photos with Fit page to image.</p></details></section>
-<section class="section"><h2>More PDF &amp; image tools</h2><div class="grid"><a class="tool-card" href="/pdf-to-jpg"><h3>PDF to JPG</h3><p>Choose a PDF (max 50 MB)<input class="pt-files" id="pt-files" type="file" accept="application/pdf,.</p><span>Open tool →</span></a><a class="tool-card" href="/image-compressor"><h3>Image Compressor</h3><p>Choose an image (max 25 MB)Quality (%)Maximum width in px (0 = keep original).</p><span>Open tool →</span></a><a class="tool-card" href="/merge-pdf"><h3>Merge PDF</h3><p>Choose PDF files (2 or more, max 50 MB each)<input class="pt-files" id="pt-files" type="file" accept="application/pdf,.</p><span>Open tool →</span></a></div>
+<section class="section"><h2>More PDF &amp; image tools</h2><div class="grid"><a class="tool-card" href="/pdf-to-jpg"><h3>PDF to JPG</h3><p>Convert every PDF page into a JPG image.</p><span>Open tool →</span></a><a class="tool-card" href="/image-compressor"><h3>Image Compressor</h3><p>Reduce JPG, PNG, HEIC photo size while keeping it sharp.</p><span>Open tool →</span></a><a class="tool-card" href="/merge-pdf"><h3>Merge PDF</h3><p>Combine multiple PDFs into one file, in the order you choose.</p><span>Open tool →</span></a></div>
 <p>See all <a href="/pdf-tools">PDF &amp; image tools</a> and <a href="/everyday-tools">everyday tools</a>, or check pay with the <a href="/">hourly-pay calculators</a>.</p></section>
 </main>
 <footer class="site-footer"><div class="wrap footer-grid">
@@ -60,7 +60,7 @@
 </div><div class="wrap disclaimer"><p><strong>Disclaimer:</strong> Results are estimates for general information only and are not tax, legal, payroll, or financial advice. Overtime, paid time off, payout, and sales-tax rules vary by state, province, employer policy, and collective agreement. Check your pay stub and official sources for your situation.</p></div></footer>
 
 <script src="/vendor/pdf-lib.min.js" defer></script>
-<script src="/pdftools.js?v=20261231d" defer></script>
+<script src="/pdftools.js?v=20261231e" defer></script>
 <script src="/theme.js?v=20261231c" defer></script>
 </body>
 </html>

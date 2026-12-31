@@ -115,3 +115,6 @@
 - [Contact](https://shctools.in/contact)
 - [Privacy Policy](https://shctools.in/privacy-policy)
 - [Terms of Use](https://shctools.in/terms)
+- [Pdf To Word](https://shctools.in/pdf-to-word)
+- [Pdf To Text](https://shctools.in/pdf-to-text)
+- [Ocr Pdf](https://shctools.in/ocr-pdf)

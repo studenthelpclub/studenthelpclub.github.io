@@ -55,18 +55,124 @@ function checkImageFile(file){
   if(!file)throw new Error("Please choose an image first.");
   if(file.size===0)throw new Error('"'+file.name+'" is empty (0 bytes).');
   if(file.size>MAX_IMG)throw new Error('"'+file.name+'" is '+fmtSize(file.size)+". The limit here is 25 MB per image.");
-  if(file.type&&file.type.indexOf("image/")!==0)throw new Error('"'+file.name+'" is not an image file.');
 }
-function loadImage(file){
-  checkImageFile(file);
+/* Detect the real format from magic bytes — extensions and MIME types lie. */
+function sniffFormat(b){
+  function eq(off,arr){for(var i=0;i<arr.length;i++)if(b[off+i]!==arr[i])return false;return true;}
+  function str(off,len){var t="";for(var i=0;i<len;i++)t+=String.fromCharCode(b[off+i]||0);return t;}
+  if(b.length<12)return "unknown";
+  if(eq(0,[0x89,0x50,0x4E,0x47]))return "PNG";
+  if(eq(0,[0xFF,0xD8,0xFF]))return "JPEG";
+  if(str(0,4)==="GIF8")return "GIF";
+  if(str(0,4)==="RIFF"&&str(8,4)==="WEBP")return "WebP";
+  if(str(0,2)==="BM")return "BMP";
+  if(eq(0,[0x49,0x49,0x2A,0x00])||eq(0,[0x4D,0x4D,0x00,0x2A])||eq(0,[0x49,0x49,0x2B,0x00])||eq(0,[0x4D,0x4D,0x00,0x2B]))return "TIFF";
+  if(str(4,4)==="ftyp"){var brand=str(8,4);
+    if(/heic|heix|hevc|heim|heis|hevm|hevs|mif1|mif2|msf1/.test(brand))return "HEIC";
+    if(/avif|avis/.test(brand))return "AVIF";
+    return "HEIC";}
+  if(str(0,5)==="%PDF-")return "PDF";
+  var head=str(0,Math.min(b.length,512)).replace(/^\uFEFF/,"").trimStart();
+  if(head.indexOf("<svg")>=0||(head.indexOf("<?xml")===0&&head.indexOf("<svg")>=0))return "SVG";
+  return "unknown";
+}
+var scriptCache={};
+function loadScript(src){
+  if(scriptCache[src])return scriptCache[src];
+  scriptCache[src]=new Promise(function(resolve,reject){
+    var el=document.createElement("script");el.src=src;
+    el.onload=function(){resolve();};
+    el.onerror=function(){delete scriptCache[src];reject(new Error("A helper library ("+src+") failed to load. Check your connection and try again."));};
+    document.head.appendChild(el);
+  });
+  return scriptCache[src];
+}
+function bitmapToCanvas(src,w,h){
+  var c=document.createElement("canvas");c.width=w;c.height=h;
+  c.getContext("2d").drawImage(src,0,0,w,h);
+  c.naturalWidth=w;c.naturalHeight=h;return c;
+}
+async function decodeNative(blob,file,format){
+  var bmp=null;
+  if(window.createImageBitmap){
+    try{bmp=await createImageBitmap(blob);}catch(e){bmp=null;}
+  }
+  if(bmp){
+    var w=bmp.width,h=bmp.height;
+    if(!w||!h)throw new Error('"'+file.name+'" ('+format+') has no readable picture data.');
+    var scale=1;
+    if(w>12000||h>12000||w*h>80000000)scale=Math.min(12000/w,12000/h,Math.sqrt(80000000/(w*h)));
+    var c=bitmapToCanvas(bmp,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)));
+    if(bmp.close)bmp.close();
+    return c;
+  }
   return new Promise(function(resolve,reject){
-    var url=URL.createObjectURL(file),img=new Image();
+    var url=URL.createObjectURL(blob),img=new Image();
     img.onload=function(){URL.revokeObjectURL(url);
-      if(!img.naturalWidth||!img.naturalHeight){reject(new Error('"'+file.name+'" has no readable picture data.'));return;}
-      resolve(img);};
-    img.onerror=function(){URL.revokeObjectURL(url);reject(new Error('"'+file.name+'" could not be opened as an image. It may be corrupt, or a format browsers cannot read (such as HEIC on some devices). Convert it to JPG or PNG first.'));};
+      if(!img.naturalWidth||!img.naturalHeight){reject(new Error('"'+file.name+'" ('+format+') has no readable picture data.'));return;}
+      resolve(bitmapToCanvas(img,img.naturalWidth,img.naturalHeight));};
+    img.onerror=function(){URL.revokeObjectURL(url);
+      reject(new Error('"'+file.name+'" looks like a '+format+' file, but your browser could not decode it. It may be corrupt or use an unsupported variant (for example interlaced/CMYK). Try re-exporting it as JPG or PNG.'));};
     img.src=url;
   });
+}
+async function decodeTiff(bytes,file){
+  await loadScript("/vendor/pako.min.js");
+  await loadScript("/vendor/UTIF.js");
+  var ifds;
+  try{ifds=UTIF.decode(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));}
+  catch(e){throw new Error('"'+file.name+'" looks like a TIFF, but it could not be read. It may be corrupt.');}
+  if(!ifds||!ifds.length)throw new Error('"'+file.name+'" is a TIFF with no image pages.');
+  var page=ifds[0];
+  try{UTIF.decodeImage(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),page);}
+  catch(e){throw new Error('"'+file.name+'" is a TIFF using compression this tool cannot decode. Re-export it as PNG or JPG.');}
+  var rgba=UTIF.toRGBA8(page),w=page.width,h=page.height;
+  if(!w||!h||w*h>80000000)throw new Error('"'+file.name+'" is a TIFF with unsupported size ('+w+"×"+h+").");
+  var c=document.createElement("canvas");c.width=w;c.height=h;
+  var ctx=c.getContext("2d"),imgData=ctx.createImageData(w,h);
+  imgData.data.set(rgba);ctx.putImageData(imgData,0,0);
+  c.naturalWidth=w;c.naturalHeight=h;return c;
+}
+async function decodeHeic(file){
+  await loadScript("/vendor/heic2any.min.js");
+  var blob;
+  try{blob=await heic2any({blob:file,toType:"image/jpeg",quality:0.92});}
+  catch(e){throw new Error('"'+file.name+'" looks like a HEIC/HEIF photo (iPhone format), but conversion failed. On your iPhone, open Photos > Share > Save as JPG, or set Camera > Formats > Most Compatible, then try again.');}
+  if(Array.isArray(blob))blob=blob[0];
+  return decodeNative(blob,file,"HEIC");
+}
+async function decodeSvg(bytes,file){
+  var text=new TextDecoder().decode(bytes);
+  var m=text.match(/<svg[^>]*>/i);
+  if(!m)throw new Error('"'+file.name+'" does not contain a valid SVG drawing.');
+  var tag=m[0],w=parseFloat((tag.match(/\bwidth\s*=\s*"([\d.]+)/)||[])[1]),
+      h=parseFloat((tag.match(/\bheight\s*=\s*"([\d.]+)/)||[])[1]);
+  if(!w||!h){var vb=(tag.match(/viewBox\s*=\s*"([\d.\s-]+)"/)||[])[1];
+    if(vb){var parts=vb.trim().split(/\s+/).map(Number);w=parts[2];h=parts[3];}}
+  if(!w||!h||!isFinite(w)||!isFinite(h)){w=1024;h=1024;}
+  var scale=Math.min(1,4096/Math.max(w,h));
+  var blob=new Blob([text],{type:"image/svg+xml"});
+  var c=await decodeNative(blob,file,"SVG");
+  if(c.width!==Math.round(w*scale)||c.height!==Math.round(h*scale)){
+    var out=bitmapToCanvas(c,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)));return out;}
+  return c;
+}
+/* Returns a canvas (with naturalWidth/naturalHeight) for any supported image. */
+async function loadImage(file){
+  checkImageFile(file);
+  var bytes=await readBytes(file);
+  var format=sniffFormat(bytes);
+  if(format==="PDF")throw new Error('"'+file.name+'" is a PDF, not an image. Use the PDF tools instead.');
+  if(format==="TIFF")return decodeTiff(bytes,file);
+  if(format==="HEIC")return decodeHeic(file);
+  if(format==="SVG")return decodeSvg(bytes,file);
+  if(format==="unknown"){
+    /* Last chance: trust the browser (covers AVIF/JXL on newer browsers). */
+    try{return await decodeNative(file,file,"image");}
+    catch(e){throw new Error('"'+file.name+'" is not a recognized image. Supported formats: JPG, PNG, WebP, GIF, BMP, SVG, TIFF, HEIC/HEIF and AVIF. The file may be corrupt or renamed from another type.');}
+  }
+  var mime={PNG:"image/png",JPEG:"image/jpeg",GIF:"image/gif",WebP:"image/webp",BMP:"image/bmp",AVIF:"image/avif"}[format];
+  return decodeNative(new Blob([bytes],{type:mime}),file,format);
 }
 function canvasBlob(canvas,type,quality){
   return new Promise(function(resolve,reject){
@@ -240,7 +346,7 @@ var tools={
 },
 "jpg-to-pdf":async function(root,state){
   var files=state.get();
-  if(!files.length)throw new Error("Add at least one JPG or PNG image.");
+  if(!files.length)throw new Error("Add at least one image (JPG, PNG, WebP, GIF, BMP, SVG, TIFF or HEIC).");
   busy(root,"Building PDF from "+files.length+" image"+(files.length===1?"":"s")+"…");
   var size=val(root,"#pt-pagesize"),margin=numVal(root,"#pt-margin","Margin",0,100);
   var dims={a4:[595.28,841.89],letter:[612,792],fit:null};
@@ -404,8 +510,184 @@ var tools={
   var blob=await canvasBlob(c,type,0.92);
   download(blob,baseName(f.name)+"-cropped."+(type==="image/jpeg"?"jpg":"png"));
   ok(root,"<p><strong>Done.</strong> Cropped to "+w+"×"+h+" px ("+fmtSize(blob.size)+").</p>");
+},"pdf-to-word":async function(root){
+  var f=singleFile(root);
+  var forceEl=$("#pt-ocr",root),force=!!(forceEl&&forceEl.checked);
+  var r=await getPdfPagesWithOcr(root,f,force);
+  if(!pagesCharCount(r.pages))throw new Error("No readable text was found in this PDF"+(r.usedOcr?" even with OCR. The scan may be too faint or low-resolution.":"."));
+  var blob=makeDocx(r.pages);
+  download(new Blob([blob],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),baseName(f.name)+".docx");
+  ok(root,"<p><strong>Done.</strong> "+r.pages.length+" page"+(r.pages.length===1?"":"s")+" converted to Word (.docx)"+(r.usedOcr?" using OCR":" from the PDF text layer")+". Headings and paragraphs are preserved; complex tables and exact layout are simplified — check the document before sharing.</p>");
+},"pdf-to-text":async function(root){
+  var f=singleFile(root);
+  var forceEl=$("#pt-ocr",root),force=!!(forceEl&&forceEl.checked);
+  var r=await getPdfPagesWithOcr(root,f,force);
+  var text=pagesToPlainText(r.pages);
+  if(!text.trim())throw new Error("No readable text was found in this PDF"+(r.usedOcr?" even with OCR. The scan may be too faint or low-resolution.":"."));
+  download(new Blob([text],{type:"text/plain;charset=utf-8"}),baseName(f.name)+".txt");
+  ok(root,"<p><strong>Done.</strong> Extracted "+text.length.toLocaleString()+" characters from "+r.pages.length+" page"+(r.pages.length===1?"":"s")+(r.usedOcr?" using OCR":"")+". Your .txt download has started.</p><pre style=\"white-space:pre-wrap;max-height:300px;overflow:auto\">"+esc(text.slice(0,3000))+(text.length>3000?"\n…":"")+"</pre>");
+},"ocr-pdf":async function(root){
+  var f=singleFile(root);
+  var r=await getPdfPagesWithOcr(root,f,true);
+  var text=pagesToPlainText(r.pages);
+  if(!text.trim())throw new Error("OCR found no readable English text. The scan may be too faint, rotated, or in another language (OCR here reads English).");
+  var format=val(root,"#pt-format");
+  if(format==="docx"){
+    download(new Blob([makeDocx(r.pages)],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),baseName(f.name)+"-ocr.docx");
+  }else{
+    download(new Blob([text],{type:"text/plain;charset=utf-8"}),baseName(f.name)+"-ocr.txt");
+  }
+  ok(root,"<p><strong>Done.</strong> OCR read "+r.pages.length+" page"+(r.pages.length===1?"":"s")+" ("+text.length.toLocaleString()+" characters). Always proofread OCR output — similar-looking characters can be misread.</p><pre style=\"white-space:pre-wrap;max-height:300px;overflow:auto\">"+esc(text.slice(0,3000))+(text.length>3000?"\n…":"")+"</pre>");
 }
 };
+
+/* ---------- PDF text extraction / Word / OCR ---------- */
+async function openPdfJs(bytes){
+  if(typeof pdfjsLib==="undefined")throw new Error("The PDF reader did not load. Refresh the page and try again.");
+  pdfjsLib.GlobalWorkerOptions.workerSrc="/vendor/pdf.worker.min.js";
+  try{return await pdfjsLib.getDocument({data:bytes.slice()}).promise;}
+  catch(e){
+    if(e&&e.name==="PasswordException")throw new Error("This PDF is password-protected. Remove the password in your PDF reader first, then try again.");
+    throw new Error("This PDF could not be read. It may be corrupt or incomplete.");
+  }
+}
+function itemsToBlocks(items){
+  var lines=[];
+  items.forEach(function(it){
+    if(!it.str||!it.str.trim())return;
+    var x=it.transform[4],y=it.transform[5],size=Math.abs(it.transform[3])||it.height||10;
+    var line=null;
+    for(var i=0;i<lines.length;i++){if(Math.abs(lines[i].y-y)<=Math.max(2,size*0.4)){line=lines[i];break;}}
+    if(!line){line={y:y,size:size,parts:[]};lines.push(line);}
+    line.parts.push({x:x,w:it.width||0,text:it.str});
+    if(size>line.size)line.size=size;
+  });
+  lines.sort(function(a,b){return b.y-a.y;});
+  lines.forEach(function(l){
+    l.parts.sort(function(a,b){return a.x-b.x;});
+    var text="";
+    l.parts.forEach(function(part,i){
+      if(i>0){var prev=l.parts[i-1],gap=part.x-(prev.x+prev.w);
+        if(gap>l.size*0.25&&!/ $/.test(text)&&!/^ /.test(part.text))text+=" ";}
+      text+=part.text;
+    });
+    l.text=text.replace(/\s+/g," ").trim();
+  });
+  lines=lines.filter(function(l){return l.text;});
+  if(!lines.length)return[];
+  var sizes=lines.map(function(l){return l.size;}).sort(function(a,b){return a-b;});
+  var median=sizes[Math.floor(sizes.length/2)]||10;
+  var blocks=[],cur=null,prevY=null;
+  lines.forEach(function(l){
+    var isHeading=l.size>=median*1.35&&l.text.length<120;
+    var gap=prevY===null?0:(prevY-l.y);
+    if(isHeading){
+      if(cur){blocks.push(cur);cur=null;}
+      blocks.push({type:"h",text:l.text});
+    }else if(cur&&gap<=median*1.9){
+      cur.text+=(/-$/.test(cur.text)?"":" ")+l.text;
+    }else{
+      if(cur)blocks.push(cur);
+      cur={type:"p",text:l.text};
+    }
+    prevY=l.y;
+  });
+  if(cur)blocks.push(cur);
+  return blocks;
+}
+async function extractTextPages(bytes,onPage){
+  var pdf=await openPdfJs(bytes);
+  if(pdf.numPages>MAX_PAGES)throw new Error("This PDF has "+pdf.numPages+" pages. The limit here is "+MAX_PAGES+" pages.");
+  var pages=[];
+  for(var i=1;i<=pdf.numPages;i++){
+    var page=await pdf.getPage(i),tc=await page.getTextContent();
+    pages.push(itemsToBlocks(tc.items));
+    if(onPage)onPage(i,pdf.numPages);
+  }
+  return pages;
+}
+function pagesCharCount(pages){
+  return pages.reduce(function(a,pg){return a+pg.reduce(function(b,bl){return b+bl.text.length;},0);},0);
+}
+async function ocrPages(root,bytes){
+  await loadScript("/vendor/tesseract.min.js");
+  busy(root,"Loading OCR engine (about 7 MB, first time only)…");
+  var canvases=await renderPdfPages(bytes,2.5,function(i,n){busy(root,"Rendering page "+i+" of "+n+" for OCR…");});
+  if(canvases.length>50)throw new Error("OCR here is limited to 50 pages per PDF (yours has "+canvases.length+") so your browser does not freeze. Split the PDF first, then OCR each part.");
+  var worker;
+  try{
+    worker=await Tesseract.createWorker("eng",1,{
+      workerPath:"/vendor/ocr-worker.js",
+      corePath:"/vendor/tesseract-core-lstm.wasm.js",
+      langPath:"/vendor",cacheMethod:"none",gzip:true,
+      logger:function(m){if(m.status==="recognizing text")busy(root,"OCR reading text… "+Math.round(m.progress*100)+"% (this page)");}});
+  }catch(e){throw new Error("The OCR engine could not start in this browser. Try a recent Chrome, Edge, Firefox or Safari.");}
+  var pages=[];
+  try{
+    for(var i=0;i<canvases.length;i++){
+      busy(root,"OCR page "+(i+1)+" of "+canvases.length+"… scanned pages take a few seconds each.");
+      var blob=await canvasBlob(canvases[i],"image/png");
+      var res=await worker.recognize(blob);
+      var text=(res.data.text||"").trim();
+      var blocks=text.split(/\n\s*\n/).map(function(t){return{type:"p",text:t.replace(/\s*\n\s*/g," ").trim()};}).filter(function(b){return b.text;});
+      pages.push(blocks);
+    }
+  }finally{try{await worker.terminate();}catch(e){}}
+  return pages;
+}
+function xmlEsc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function makeDocx(pages){
+  var enc=new TextEncoder();
+  var body="";
+  pages.forEach(function(blocks,pi){
+    if(pi>0)body+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+    if(!blocks.length)body+="<w:p/>";
+    blocks.forEach(function(b){
+      body+="<w:p>"+(b.type==="h"?'<w:pPr><w:pStyle w:val="Heading1"/></w:pPr>':"")+
+        '<w:r><w:t xml:space="preserve">'+xmlEsc(b.text)+"</w:t></w:r></w:p>";
+    });
+  });
+  var documentXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+
+    '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:bottom="1440" w:left="1440" w:right="1440"/></w:sectPr></w:body></w:document>';
+  var stylesXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+
+    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:rPr><w:sz w:val="22"/></w:rPr></w:style>'+
+    '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:before="240" w:after="120"/></w:pPr><w:rPr><w:b/><w:sz w:val="36"/></w:rPr></w:style></w:styles>';
+  var contentTypes='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
+    '<Default Extension="xml" ContentType="application/xml"/>'+
+    '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'+
+    '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>';
+  var rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+  var docRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+  return makeZip([
+    {name:"[Content_Types].xml",data:enc.encode(contentTypes)},
+    {name:"_rels/.rels",data:enc.encode(rels)},
+    {name:"word/document.xml",data:enc.encode(documentXml)},
+    {name:"word/styles.xml",data:enc.encode(stylesXml)},
+    {name:"word/_rels/document.xml.rels",data:enc.encode(docRels)}
+  ]);
+}
+function pagesToPlainText(pages){
+  return pages.map(function(blocks){return blocks.map(function(b){return b.text;}).join("\n\n");}).join("\n\n--- Page break ---\n\n");
+}
+async function getPdfPagesWithOcr(root,f,forceOcr){
+  var bytes=await checkPdf(f);
+  if(forceOcr)return{pages:await ocrPages(root,bytes),usedOcr:true};
+  busy(root,"Reading the PDF text…");
+  var pages=await extractTextPages(bytes,function(i,n){busy(root,"Reading page "+i+" of "+n+"…");});
+  if(pagesCharCount(pages)<Math.max(20,pages.length*20)){
+    busy(root,"This looks like a scanned PDF (no text layer), so OCR will read it instead…");
+    return{pages:await ocrPages(root,bytes),usedOcr:true};
+  }
+  return{pages:pages,usedOcr:false};
+}
 /* crop preview drag */
 function setupCrop(root){
   var input=$(".pt-files",root),box=$("#pt-preview",root);
@@ -417,7 +699,7 @@ function setupCrop(root){
     try{
       var img=await loadImage(input.files[0]);natural={w:img.naturalWidth,h:img.naturalHeight};
       box.innerHTML="";imgEl=document.createElement("img");
-      imgEl.src=URL.createObjectURL(input.files[0]);imgEl.alt="Image to crop";
+      imgEl.src=img.toDataURL("image/png");imgEl.alt="Image to crop";
       imgEl.style.maxWidth="100%";imgEl.style.display="block";imgEl.draggable=false;
       box.appendChild(imgEl);
       if(!edited)setVals(0,0,natural.w,natural.h);

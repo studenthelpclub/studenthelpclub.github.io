@@ -36,7 +36,7 @@
 <div class="answer-box"><p>Make a photo small enough to email or upload. Adjust <strong>quality</strong> and optionally cap the width — most photos shrink 50–80% with no visible difference. Nothing is uploaded.</p></div>
 <p class="updated">Last updated: December 31, 2026 · By SHC Tools · Free, no sign-up, files stay in your browser</p></section>
 <section class="calculator" data-pdftool="image-compressor">
-<div class="calc-form"><h2>Compress image</h2><div class="field"><label for="pt-files">Choose an image (max 25 MB)</label><input class="pt-files" id="pt-files" type="file" accept="image/*"></div><div class="field"><label for="pt-quality">Quality (%)</label><input id="pt-quality" type="number" value="80" min="5" max="100"></div><div class="field"><label for="pt-maxwidth">Maximum width in px (0 = keep original)</label><input id="pt-maxwidth" type="number" value="1920" min="0"></div>
+<div class="calc-form"><h2>Compress image</h2><div class="field"><label for="pt-files">Choose an image — JPG, PNG, WebP, GIF, BMP, SVG, TIFF, HEIC (max 25 MB)</label><input class="pt-files" id="pt-files" type="file" accept="image/*,.heic,.heif,.tif,.tiff,.svg,.avif,.bmp,.gif,.webp"></div><div class="field"><label for="pt-quality">Quality (%)</label><input id="pt-quality" type="number" value="80" min="5" max="100"></div><div class="field"><label for="pt-maxwidth">Maximum width in px (0 = keep original)</label><input id="pt-maxwidth" type="number" value="1920" min="0"></div>
 <p><button type="button" class="button pt-run">Compress image</button></p>
 <p class="muted">🔒 Private by design: your files are processed on this device and are never uploaded to SHC Tools or anyone else.</p></div>
 <div class="result" aria-live="polite"><h2>Result</h2><div class="result-body"><p>Choose a file to begin.</p></div></div>
@@ -44,7 +44,7 @@
 <!-- Future ad placement: below the tool, reserved so ads do not shift the result. -->
 <section class="section prose"><h2>How to use Image Compressor</h2><ol><li>Choose the image.</li><li>Quality 80 suits most photos. Lower it to 60–70 for strict upload limits.</li><li>Cap the width (1920 px is plenty for screens) to shrink large camera photos a lot.</li><li>Download the compressed JPG and compare sizes.</li></ol>
 <h2>Frequently asked questions</h2><details><summary>Why does the output become JPG?</summary><p>JPG compresses photos far better than PNG. Transparent areas become white. For logos with transparency, use the image converter to WebP instead.</p></details><details><summary>How much smaller will it get?</summary><p>A 4 MB camera photo at quality 80 and 1920 px wide typically lands around 300–600 KB.</p></details><details><summary>Is my photo uploaded?</summary><p>No. Compression happens on your device, so personal photos stay private.</p></details><details><summary>What if the result is bigger?</summary><p>That happens with already-optimized images. The tool tells you, and you keep the original.</p></details></section>
-<section class="section"><h2>More PDF &amp; image tools</h2><div class="grid"><a class="tool-card" href="/image-resizer"><h3>Image Resizer</h3><p>Choose an image (max 25 MB)Resize byPixelsPercentageWidth (px)Height (px, blank = auto)Percentage (%)Download asJPGPNGWebP.</p><span>Open tool →</span></a><a class="tool-card" href="/image-converter"><h3>Image Converter</h3><p>Choose an image (max 25 MB)Convert toJPGPNGWebPQuality for JPG/WebP (%).</p><span>Open tool →</span></a><a class="tool-card" href="/jpg-to-pdf"><h3>JPG to PDF</h3><p>Choose images (JPG/PNG/WebP, max 25 MB each)Page sizeA4US LetterFit page to imageMargin (points, 0–100).</p><span>Open tool →</span></a></div>
+<section class="section"><h2>More PDF &amp; image tools</h2><div class="grid"><a class="tool-card" href="/image-resizer"><h3>Image Resizer</h3><p>Resize any image to exact pixels or a percentage.</p><span>Open tool →</span></a><a class="tool-card" href="/image-converter"><h3>Image Converter</h3><p>Convert between JPG, PNG and WebP; reads HEIC, TIFF, SVG too.</p><span>Open tool →</span></a><a class="tool-card" href="/jpg-to-pdf"><h3>JPG to PDF</h3><p>Turn JPG, PNG, HEIC and other images into a PDF.</p><span>Open tool →</span></a></div>
 <p>See all <a href="/pdf-tools">PDF &amp; image tools</a> and <a href="/everyday-tools">everyday tools</a>, or check pay with the <a href="/">hourly-pay calculators</a>.</p></section>
 </main>
 <footer class="site-footer"><div class="wrap footer-grid">
@@ -59,7 +59,7 @@
 <li><a href="/privacy-policy">Privacy Policy</a></li><li><a href="/terms">Terms of Use</a></li></ul></nav>
 </div><div class="wrap disclaimer"><p><strong>Disclaimer:</strong> Results are estimates for general information only and are not tax, legal, payroll, or financial advice. Overtime, paid time off, payout, and sales-tax rules vary by state, province, employer policy, and collective agreement. Check your pay stub and official sources for your situation.</p></div></footer>
 
-<script src="/pdftools.js?v=20261231d" defer></script>
+<script src="/pdftools.js?v=20261231e" defer></script>
 <script src="/theme.js?v=20261231c" defer></script>
 </body>
 </html>
