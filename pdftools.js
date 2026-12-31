@@ -515,9 +515,9 @@ var tools={
   var forceEl=$("#pt-ocr",root),force=!!(forceEl&&forceEl.checked);
   var r=await getPdfPagesWithOcr(root,f,force);
   if(!pagesCharCount(r.pages))throw new Error("No readable text was found in this PDF"+(r.usedOcr?" even with OCR. The scan may be too faint or low-resolution.":"."));
-  var blob=makeDocx(r.pages);
+  var blob=makeDocx(r.pages,r.meta);
   download(new Blob([blob],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),baseName(f.name)+".docx");
-  ok(root,"<p><strong>Done.</strong> "+r.pages.length+" page"+(r.pages.length===1?"":"s")+" converted to Word (.docx)"+(r.usedOcr?" using OCR":" from the PDF text layer")+(r.removedHeaderFooter?". Repeated page headers/footers were removed":"")+". Headings and paragraphs are preserved; complex tables and exact layout are simplified — check the document before sharing.</p>");
+  ok(root,"<p><strong>Done.</strong> "+r.pages.length+" page"+(r.pages.length===1?"":"s")+" converted to Word (.docx)"+(r.usedOcr?" using OCR":" from the PDF text layer")+(r.meta&&(r.meta.header.length||r.meta.footer.length)?". Page headers/footers, fonts, justification and images were carried over":"")+". Headings and paragraphs are preserved; complex tables and exact layout are simplified — check the document before sharing.</p>");
 },"pdf-to-text":async function(root){
   var f=singleFile(root);
   var forceEl=$("#pt-ocr",root),force=!!(forceEl&&forceEl.checked);
@@ -553,6 +553,19 @@ async function openPdfJs(bytes){
 }
 function isBoldFont(name){return /bold|black|heavy|semibold|demi/i.test(name||"");}
 function isItalicFont(name){return /italic|oblique/i.test(name||"");}
+var FONT_MAP=[[/times|roman|serif/i,"Times New Roman"],[/arial|helvetica/i,"Arial"],
+ [/calibri/i,"Calibri"],[/century\s*gothic/i,"Century Gothic"],[/georgia/i,"Georgia"],
+ [/cambria/i,"Cambria"],[/garamond/i,"Garamond"],[/verdana/i,"Verdana"],
+ [/tahoma/i,"Tahoma"],[/courier/i,"Courier New"],[/comic/i,"Comic Sans MS"],
+ [/trebuchet/i,"Trebuchet MS"],[/palatino|book\s*antiqua/i,"Palatino Linotype"],
+ [/garamond/i,"Garamond"],[/impact/i,"Impact"],[/segoe/i,"Segoe UI"]];
+function mapFontFamily(name){
+  var n=String(name||"").replace(/^[A-Z]{6}\+/,"")
+    .replace(/[-,](Bold|Italic|Oblique|Regular|MT|PSMT|PS|Roman|Book|Light|Medium|Semibold|Black|Heavy).*$/i,"")
+    .replace(/([a-z])([A-Z])/g,"$1 $2").trim();
+  for(var i=0;i<FONT_MAP.length;i++)if(FONT_MAP[i][0].test(n))return FONT_MAP[i][1];
+  return /^[A-Za-z][A-Za-z ]{1,30}$/.test(n)?n:"Calibri";
+}
 function cleanLineText(t){
   return t.replace(/\s+/g," ")
     .replace(/\s+([,.;:!?%])/g,"$1")
@@ -575,7 +588,7 @@ function itemsToLines(items,fontNames){
     var size=Math.sqrt(t[2]*t[2]+t[3]*t[3])||it.height||10;
     var fname=fontNames[it.fontName]||it.fontName||"";
     parts.push({x:t[4],y:t[5],w:it.width||0,size:size,text:it.str,
-      bold:isBoldFont(fname),italic:isItalicFont(fname),eol:!!it.hasEOL});
+      bold:isBoldFont(fname),italic:isItalicFont(fname),family:mapFontFamily(fname),eol:!!it.hasEOL});
   });
   parts.sort(function(a,b){return (b.y-a.y)||(a.x-b.x);});
   var lines=[];
@@ -593,12 +606,12 @@ function itemsToLines(items,fontNames){
   var out=[];
   lines.forEach(function(l){
     l.parts.sort(function(a,b){return a.x-b.x;});
-    var runs=[],prev=null,chars=0,boldChars=0,sizeChars=0,x0=null,xEnd=0;
-    function pushRun(text,bold,italic){
+    var runs=[],prev=null,chars=0,boldChars=0,sizeChars=0,x0=null,xEnd=0,famChars={};
+    function pushRun(text,bold,italic,family){
       if(!text)return;
       var last=runs[runs.length-1];
-      if(last&&last.bold===bold&&last.italic===italic)last.text+=text;
-      else runs.push({text:text,bold:bold,italic:italic});
+      if(last&&last.bold===bold&&last.italic===italic&&last.family===family)last.text+=text;
+      else runs.push({text:text,bold:bold,italic:italic,family:family});
     }
     l.parts.forEach(function(p){
       var isSpace=!p.text.trim();
@@ -610,23 +623,26 @@ function itemsToLines(items,fontNames){
           else if(gap>p.size*0.12)pushRun(" ",false,false);
         }
       }
-      pushRun(p.text,p.bold,p.italic);
+      pushRun(p.text,p.bold,p.italic,p.family);
       if(!isSpace){
         if(x0===null)x0=p.x;
         xEnd=Math.max(xEnd,p.x+p.w);
         chars+=p.text.trim().length;
         if(p.bold)boldChars+=p.text.trim().length;
         sizeChars+=p.size*p.text.trim().length;
+        famChars[p.family]=(famChars[p.family]||0)+p.text.trim().length;
       }
       prev=p;
     });
+    var domFamily="Calibri",domBest=0;
+    Object.keys(famChars).forEach(function(k){if(famChars[k]>domBest){domBest=famChars[k];domFamily=k;}});
     var text=cleanLineText(runs.map(function(r){return r.text;}).join(""));
     if(!text)return;
     /* Re-clean runs; if they no longer add up to the line text, fall back
        to one run carrying the line's majority style. */
     var cleaned=runs.map(function(r){return{text:r.text.replace(/\s+/g," ")
         .replace(/\s+([,.;:!?%])/g,"$1").replace(/\s+([)\]}])/g,"$1")
-        .replace(/([(\[{])\s+/g,"$1"),bold:r.bold,italic:r.italic};})
+        .replace(/([(\[{])\s+/g,"$1"),bold:r.bold,italic:r.italic,family:r.family};})
       .filter(function(r){return r.text;});
     for(var ri=1;ri<cleaned.length;ri++){
       if(/^[,.\;:!?%)\]}]/.test(cleaned[ri].text))
@@ -641,9 +657,9 @@ function itemsToLines(items,fontNames){
       cleaned=cleaned.filter(function(r){return r.text;});
     }
     if(cleanLineText(cleaned.map(function(r){return r.text;}).join(""))!==text)
-      cleaned=[{text:text,bold:chars>0&&boldChars/chars>0.6,italic:false}];
+      cleaned=[{text:text,bold:chars>0&&boldChars/chars>0.6,italic:false,family:domFamily}];
     out.push({y:l.y,x0:x0===null?0:x0,xEnd:xEnd,
-      size:chars?sizeChars/chars:l.size,text:text,runs:cleaned,
+      size:chars?sizeChars/chars:l.size,text:text,runs:cleaned,family:domFamily,
       boldRatio:chars?boldChars/chars:0});
   });
   return out;
@@ -670,8 +686,8 @@ function appendLine(block,line){
   if(sep)block.runs.push({text:sep,bold:false,italic:false});
   line.runs.forEach(function(r){
     var last=block.runs[block.runs.length-1];
-    if(last&&last.bold===r.bold&&last.italic===r.italic)last.text+=r.text;
-    else block.runs.push({text:r.text,bold:r.bold,italic:r.italic});
+    if(last&&last.bold===r.bold&&last.italic===r.italic&&last.family===r.family)last.text+=r.text;
+    else block.runs.push({text:r.text,bold:r.bold,italic:r.italic,family:r.family});
   });
   block.runs=block.runs.filter(function(r){return r.text;});
 }
@@ -707,9 +723,10 @@ function linesToBlocks(lines,pageWidth,bodySize){
       if(lastB&&lastB.type==="h"&&prev&&prev.y-l.y<=lineHeight*1.45&&
          Math.abs(l.size-prev.size)<=bodySize*0.08&&Math.abs(l.x0-prev.x0)<=bodySize&&
          !/^(section|chapter|part|qn\b|question\b|\d{1,3}[.)]|[IVX]{1,5}[.)])/i.test(l.text)){
-        appendLine(lastB,l);
+        appendLine(lastB,l);lastB.size=Math.max(lastB.size,l.size);
       }else{
-        blocks.push({type:"h",level:l.size>=bodySize*1.4?1:2,text:l.text,runs:l.runs.slice()});
+        blocks.push({type:"h",level:l.size>=bodySize*1.4?1:2,text:l.text,runs:l.runs.slice(),
+          size:l.size,y:l.y,align:centered?"center":"left",family:l.family});
       }
       prev=l;return;
     }
@@ -728,39 +745,196 @@ function linesToBlocks(lines,pageWidth,bodySize){
     }
     if(!cur||brk){
       flush();
-      cur={type:isList?"li":"p",size:l.size,text:l.text,runs:l.runs.slice()};
+      cur={type:isList?"li":"p",size:l.size,text:l.text,runs:l.runs.slice(),y:l.y,align:centered?"center":null,family:l.family};
     }else appendLine(cur,l);
     prev=l;
   });
   flush();
-  blocks.forEach(function(b){delete b.size;});
   return blocks;
+}
+
+/* ---- Embedded image extraction (for PDF to Word) ---- */
+function adler32(bytes){
+  var a=1,b=0;
+  for(var i=0;i<bytes.length;i++){a=(a+bytes[i])%65521;b=(b+a)%65521;}
+  return ((b<<16)|a)>>>0;
+}
+async function zlibCompress(bytes){
+  if(typeof CompressionStream!=="undefined"){
+    try{
+      var cs=new CompressionStream("deflate");
+      var stream=new Blob([bytes]).stream().pipeThrough(cs);
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    }catch(e){/* fall through to stored blocks */}
+  }
+  var out=[0x78,0x01],pos=0;
+  while(pos<bytes.length||pos===0){
+    var len=Math.min(65535,bytes.length-pos),last=pos+len>=bytes.length?1:0;
+    out.push(last,len&255,(len>>8)&255,(~len)&255,((~len)>>8)&255);
+    for(var i=0;i<len;i++)out.push(bytes[pos+i]);
+    pos+=len;if(last)break;
+  }
+  var ad=adler32(bytes);
+  out.push((ad>>>24)&255,(ad>>>16)&255,(ad>>>8)&255,ad&255);
+  return new Uint8Array(out);
+}
+function pngChunk(type,data){
+  var enc=new TextEncoder(),t=enc.encode(type);
+  var out=new Uint8Array(12+data.length),dv=new DataView(out.buffer);
+  dv.setUint32(0,data.length);out.set(t,4);out.set(data,8);
+  var crc=crc32(out.subarray(4,8+data.length));
+  dv.setUint32(8+data.length,crc);
+  return out;
+}
+/* img: pdf.js image object {width,height,kind,data} kind 1=gray1bpp 2=RGB 3=RGBA */
+async function imageToPng(img){
+  var w=img.width,h=img.height;
+  if(!w||!h||w>8000||h>8000||!img.data)return null;
+  var rgba=new Uint8Array(w*h*4),d=img.data,i,j;
+  if(img.kind===3){rgba.set(d.subarray(0,w*h*4));}
+  else if(img.kind===2){for(i=0,j=0;i<w*h;i++,j+=3){rgba[i*4]=d[j];rgba[i*4+1]=d[j+1];rgba[i*4+2]=d[j+2];rgba[i*4+3]=255;}}
+  else if(img.kind===1){
+    var rowBytes=Math.ceil(w/8);
+    for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+      var bit=(d[y*rowBytes+(x>>3)]>>(7-(x&7)))&1,v=bit?255:0,o=(y*w+x)*4;
+      rgba[o]=rgba[o+1]=rgba[o+2]=v;rgba[o+3]=255;
+    }
+  }else return null;
+  /* Downscale very wide images so the .docx stays a sane size. */
+  var MAXW=1600;
+  if(w>MAXW){
+    var nw=MAXW,nh=Math.max(1,Math.round(h*MAXW/w)),small=new Uint8Array(nw*nh*4);
+    for(var sy=0;sy<nh;sy++)for(var sx=0;sx<nw;sx++){
+      var so=(Math.floor(sy*h/nh)*w+Math.floor(sx*w/nw))*4,do2=(sy*nw+sx)*4;
+      small[do2]=rgba[so];small[do2+1]=rgba[so+1];small[do2+2]=rgba[so+2];small[do2+3]=rgba[so+3];
+    }
+    rgba=small;w=nw;h=nh;
+  }
+  var raw=new Uint8Array(h*(1+w*4));
+  for(var ry=0;ry<h;ry++){raw[ry*(1+w*4)]=0;raw.set(rgba.subarray(ry*w*4,(ry+1)*w*4),ry*(1+w*4)+1);}
+  var idat=await zlibCompress(raw);
+  var ihdr=new Uint8Array(13),dv=new DataView(ihdr.buffer);
+  dv.setUint32(0,w);dv.setUint32(4,h);ihdr[8]=8;ihdr[9]=6; /* 8-bit RGBA */
+  var parts=[new Uint8Array([137,80,78,71,13,10,26,10]),
+    pngChunk("IHDR",ihdr),pngChunk("IDAT",idat),pngChunk("IEND",new Uint8Array(0))];
+  var total=parts.reduce(function(a,c){return a+c.length;},0),out=new Uint8Array(total),off=0;
+  parts.forEach(function(c){out.set(c,off);off+=c.length;});
+  return out;
+}
+function matMul(m,n){
+  return [m[0]*n[0]+m[1]*n[2],m[0]*n[1]+m[1]*n[3],m[2]*n[0]+m[3]*n[2],
+          m[2]*n[1]+m[3]*n[3],m[4]*n[0]+m[5]*n[2]+n[4],m[4]*n[1]+m[5]*n[3]+n[5]];
+}
+/* Find painted images on a page with their placement rectangle (PDF points,
+   origin bottom-left) by tracking the transform matrix through the
+   operator list. Returns [{name|inline,x,y,w,h}] y = bottom edge. */
+function pageImagePlacements(ops){
+  var OPS=pdfjsLib.OPS,ctm=[1,0,0,1,0,0],stack=[],out=[];
+  for(var i=0;i<ops.fnArray.length;i++){
+    var fn=ops.fnArray[i],args=ops.argsArray[i];
+    if(fn===OPS.save)stack.push(ctm.slice());
+    else if(fn===OPS.restore)ctm=stack.pop()||[1,0,0,1,0,0];
+    else if(fn===OPS.transform)ctm=matMul(args,ctm);
+    else if(fn===OPS.paintImageXObject||fn===OPS.paintInlineImageXObject){
+      var xs=[],ys=[];
+      [[0,0],[1,0],[0,1],[1,1]].forEach(function(pt){
+        xs.push(ctm[0]*pt[0]+ctm[2]*pt[1]+ctm[4]);
+        ys.push(ctm[1]*pt[0]+ctm[3]*pt[1]+ctm[5]);
+      });
+      var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs);
+      var y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+      out.push({ref:args[0],inline:fn===OPS.paintInlineImageXObject,
+        x:x0,y:y0,w:x1-x0,h:y1-y0});
+    }
+  }
+  return out;
+}
+function resolvePdfImage(page,ref){
+  return new Promise(function(resolve){
+    var done=false;
+    function fin(v){if(!done){done=true;resolve(v||null);}}
+    try{
+      if(typeof ref==="object"&&ref!==null)return fin(ref);
+      if(page.objs.has(ref))return fin(page.objs.get(ref));
+      page.objs.get(ref,fin);
+      setTimeout(function(){
+        try{if(page.commonObjs.has(ref))return fin(page.commonObjs.get(ref));}catch(e){}
+        fin(null);
+      },3000);
+    }catch(e){
+      try{page.commonObjs.get(ref,fin);}catch(e2){fin(null);}
+    }
+  });
 }
 async function extractTextPages(bytes,onPage){
   var pdf=await openPdfJs(bytes);
   if(pdf.numPages>MAX_PAGES)throw new Error("This PDF has "+pdf.numPages+" pages. The limit here is "+MAX_PAGES+" pages.");
-  var pageLines=[],dims=[],sizeChars={};
+  var pageLines=[],dims=[],sizeChars={},pageImages=[],imgBudget=60;
   for(var i=1;i<=pdf.numPages;i++){
     var page=await pdf.getPage(i),tc=await page.getTextContent();
     var vp=page.getViewport({scale:1});
     dims.push({w:vp.width,h:vp.height});
-    /* Real font names (for bold/italic) live on the loaded font objects. */
-    var fontNames={};
+    /* Real font names (for bold/italic/family) live on the loaded font
+       objects, which the operator list populates. */
+    var fontNames={},ops=null;
     try{
-      if(tc.items.length)await page.getOperatorList();
+      ops=await page.getOperatorList();
       tc.items.forEach(function(it){
         if(it.fontName&&!(it.fontName in fontNames)){
           try{var f=page.commonObjs.get(it.fontName);fontNames[it.fontName]=(f&&f.name)||"";}
           catch(e){fontNames[it.fontName]="";}
         }
       });
-    }catch(e){/* bold detection is best-effort */}
+    }catch(e){/* font detection is best-effort */}
     var lines=itemsToLines(tc.items,fontNames);
     lines.forEach(function(l){
       var k=Math.round(l.size*2)/2;
       sizeChars[k]=(sizeChars[k]||0)+l.text.length;
     });
     pageLines.push(lines);
+    /* Embedded images with placement, for the Word output. */
+    var imgs=[];
+    var pageTextChars=lines.reduce(function(a,l){return a+l.text.length;},0);
+    /* Image-only page (cover/scan): in the browser, render the whole page
+       to one image so layout/logo compositing is preserved exactly. */
+    if(pageTextChars<50&&typeof document!=="undefined"&&document.createElement){
+      try{
+        var rvp=page.getViewport({scale:2});
+        var rc=document.createElement("canvas");
+        rc.width=Math.round(rvp.width);rc.height=Math.round(rvp.height);
+        var rx=rc.getContext("2d");
+        rx.fillStyle="#ffffff";rx.fillRect(0,0,rc.width,rc.height);
+        await page.render({canvasContext:rx,viewport:rvp}).promise;
+        var rblob=await canvasBlob(rc,"image/png");
+        imgs.push({type:"img",text:"",y:vp.height,centerY:vp.height/2,
+          img:{data:new Uint8Array(await rblob.arrayBuffer()),wPt:vp.width,hPt:vp.height}});
+      }catch(e){imgs=[];/* fall back to embedded-image extraction below */}
+    }
+    if(!imgs.length&&ops&&imgBudget>0){
+      var textChars=lines.reduce(function(a,l){return a+l.text.length;},0);
+      var placements=[];
+      try{placements=pageImagePlacements(ops);}catch(e){placements=[];}
+      for(var pi2=0;pi2<placements.length&&imgBudget>0;pi2++){
+        var pl=placements[pi2];
+        if(pl.w<10||pl.h<10)continue;
+        var centerY=pl.y+pl.h/2;
+        /* Header/footer-zone artwork (logos) is skipped in the body;
+           the repeated header/footer text is kept as Word header/footer. */
+        if(centerY>vp.height*0.92||centerY<vp.height*0.05)continue;
+        /* Full-page background behind real text would duplicate the page. */
+        if(pl.w*pl.h>vp.width*vp.height*0.9&&textChars>200)continue;
+        try{
+          var imgObj=await resolvePdfImage(page,pl.ref);
+          if(!imgObj)continue;
+          var png=await imageToPng(imgObj);
+          if(!png)continue;
+          imgs.push({type:"img",text:"",y:pl.y+pl.h,centerY:centerY,
+            img:{data:png,wPt:pl.w,hPt:pl.h}});
+          imgBudget--;
+        }catch(e){/* one bad image must not fail the conversion */}
+      }
+    }
+    pageImages.push(imgs);
     try{page.cleanup();}catch(e){}
     if(onPage)onPage(i,pdf.numPages);
   }
@@ -768,8 +942,31 @@ async function extractTextPages(bytes,onPage){
   Object.keys(sizeChars).forEach(function(k){
     if(sizeChars[k]>best){best=sizeChars[k];bodySize=parseFloat(k);}
   });
-  /* Drop repeated headers/footers: same line (digits normalised) in the
-     top/bottom margin zone on at least half the pages. */
+  /* Dominant body font family: most characters at near-body size. */
+  var famChars={};
+  pageLines.forEach(function(lines){lines.forEach(function(l){
+    if(Math.abs(l.size-bodySize)<=bodySize*0.2)
+      famChars[l.family]=(famChars[l.family]||0)+l.text.length;
+  });});
+  var bodyFamily="Calibri",famBest=0;
+  Object.keys(famChars).forEach(function(k){
+    if(famChars[k]>famBest){famBest=famChars[k];bodyFamily=k;}
+  });
+  /* Line spacing from the median gap between body lines. */
+  var gapRatios=[];
+  pageLines.forEach(function(lines){
+    for(var gi=1;gi<lines.length;gi++){
+      var g=lines[gi-1].y-lines[gi].y;
+      if(g>bodySize*0.9&&g<bodySize*2.2&&
+         Math.abs(lines[gi].size-bodySize)<=bodySize*0.2)gapRatios.push(g/bodySize);
+    }
+  });
+  gapRatios.sort(function(a,b){return a-b;});
+  var lineRatio=gapRatios.length?percentile(gapRatios,0.5):1.3;
+  lineRatio=Math.min(1.6,Math.max(1.05,Math.round(lineRatio*100)/100));
+  /* Repeated headers/footers: same line (digits normalised) in the
+     top/bottom margin zone on at least half the pages. They move into
+     real Word header/footer parts instead of the body. */
   var counts={},removed=0;
   function norm(t){return t.toLowerCase().replace(/\d+/g,"#").replace(/\s+/g," ").trim();}
   function inMargin(l,h){return l.y>h*0.9||l.y<h*0.09;}
@@ -781,6 +978,40 @@ async function extractTextPages(bytes,onPage){
   });
   var threshold=pageLines.length>=3?Math.ceil(pageLines.length*0.5):
                 pageLines.length===2?2:Infinity;
+  var headerLines={},footerLines={};
+  pageLines.forEach(function(lines,pi){
+    lines.forEach(function(l){
+      if(!inMargin(l,dims[pi].h)||counts[norm(l.text)]<threshold)return;
+      var zone=l.y>dims[pi].h*0.9?headerLines:footerLines,n=norm(l.text);
+      if(!zone[n]){
+        var cx=(l.x0+l.xEnd)/2,pw=dims[pi].w;
+        zone[n]={text:l.text,size:l.size,family:l.family,
+          bold:l.boldRatio>0.6,y:l.y,
+          align:Math.abs(cx-pw/2)<pw*0.14?"center":(cx>pw*0.72?"right":"left")};
+      }
+    });
+  });
+  function zoneList(zone,topFirst){
+    return Object.keys(zone).map(function(k){return zone[k];})
+      .sort(function(a,b){return topFirst?b.y-a.y:a.y-b.y;}).slice(0,3);
+  }
+  /* Page setup + margins from the dominant page size and text bounds. */
+  var pageW=dims[0]?dims[0].w:595,pageH=dims[0]?dims[0].h:842;
+  var lefts=[],rights=[],tops=[],bottoms=[];
+  pageLines.forEach(function(lines,pi){
+    var body=lines.filter(function(l){return !inMargin(l,dims[pi].h)&&
+      Math.abs(l.size-bodySize)<=bodySize*0.35;});
+    if(body.length<3)return;
+    lefts.push(percentile(body.map(function(l){return l.x0;}).sort(function(a,b){return a-b;}),0.1));
+    rights.push(dims[pi].w-percentile(body.map(function(l){return l.xEnd;}).sort(function(a,b){return a-b;}),0.9));
+    tops.push(dims[pi].h-Math.max.apply(null,body.map(function(l){return l.y+l.size;})));
+    bottoms.push(Math.min.apply(null,body.map(function(l){return l.y;})));
+  });
+  function medianClamp(arr,def,lo,hi){
+    if(!arr.length)return def;
+    arr.sort(function(a,b){return a-b;});
+    return Math.min(hi,Math.max(lo,percentile(arr,0.5)));
+  }
   var pages=pageLines.map(function(lines,pi){
     var kept=lines.filter(function(l){
       if(!inMargin(l,dims[pi].h))return true;
@@ -788,8 +1019,36 @@ async function extractTextPages(bytes,onPage){
       if(/^(page\s*)?\d{1,4}$/i.test(l.text)){removed++;return false;}
       return true;
     });
-    return linesToBlocks(kept,dims[pi].w,bodySize);
+    var blocks=linesToBlocks(kept,dims[pi].w,bodySize);
+    /* Splice images in at their vertical position on the page. */
+    var imgs=pageImages[pi].slice().sort(function(a,b){return b.centerY-a.centerY;});
+    imgs.forEach(function(im){
+      var at=blocks.length;
+      for(var bi=0;bi<blocks.length;bi++){
+        if(blocks[bi].type!=="img"&&typeof blocks[bi].y==="number"&&blocks[bi].y<im.centerY){at=bi;break;}
+      }
+      blocks.splice(at,0,im);
+    });
+    return blocks;
   });
+  /* Heading sizes actually seen, per level. */
+  var hSizes={1:[],2:[]};
+  pages.forEach(function(blocks){blocks.forEach(function(b){
+    if(b.type==="h"&&b.size)hSizes[b.level===1?1:2].push(b.size);
+  });});
+  function medianOr(arr,def){
+    if(!arr.length)return def;
+    arr.sort(function(a,b){return a-b;});return percentile(arr,0.5);
+  }
+  pages.meta={
+    bodyFamily:bodyFamily,bodySize:bodySize,lineRatio:lineRatio,
+    pageW:pageW,pageH:pageH,
+    margins:{left:medianClamp(lefts,72,36,90),right:medianClamp(rights,72,36,90),
+      top:medianClamp(tops,48,36,54),bottom:medianClamp(bottoms,42,30,48)},
+    header:zoneList(headerLines,true),footer:zoneList(footerLines,false),
+    heading1Size:medianOr(hSizes[1],bodySize*1.5),
+    heading2Size:medianOr(hSizes[2],bodySize*1.25)
+  };
   pages.removedHeaderFooter=removed;
   return pages;
 }
@@ -823,54 +1082,182 @@ async function ocrPages(root,bytes){
   return pages;
 }
 function xmlEsc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
-function makeDocx(pages){
+function docxRunXml(r,meta,blockSize){
+  var rPr="";
+  var fam=r.family&&r.family!==meta.bodyFamily?r.family:null;
+  var sz=blockSize&&Math.abs(blockSize-meta.bodySize)>0.6?Math.round(blockSize*2):null;
+  if(r.bold||r.italic||fam||sz){
+    rPr="<w:rPr>"+
+      (fam?'<w:rFonts w:ascii="'+xmlEsc(fam)+'" w:hAnsi="'+xmlEsc(fam)+'"/>':"")+
+      (r.bold?"<w:b/>":"")+(r.italic?"<w:i/>":"")+
+      (sz?'<w:sz w:val="'+sz+'"/><w:szCs w:val="'+sz+'"/>':"")+"</w:rPr>";
+  }
+  return "<w:r>"+rPr+'<w:t xml:space="preserve">'+xmlEsc(r.text)+"</w:t></w:r>";
+}
+function headerFooterXml(kind,lines,meta){
+  var body=lines.map(function(l){
+    var runs="";
+    /* "Page | 3" / "Page 3" / bare number -> real PAGE field. */
+    var m=l.text.match(/^(.*?)(?:\bpage\s*[|:.\-]?\s*)?(\d{1,4})\s*$/i);
+    var rPr='<w:rPr><w:rFonts w:ascii="'+xmlEsc(l.family||meta.bodyFamily)+
+      '" w:hAnsi="'+xmlEsc(l.family||meta.bodyFamily)+'"/>'+
+      (l.bold?"<w:b/>":"")+'<w:sz w:val="'+Math.round((l.size||meta.bodySize)*2)+'"/></w:rPr>';
+    function run(t){return t?"<w:r>"+rPr+'<w:t xml:space="preserve">'+xmlEsc(t)+"</w:t></w:r>":"";}
+    if(m&&(/page/i.test(l.text)||/^\d{1,4}$/.test(l.text.trim()))){
+      var prefix=l.text.slice(0,l.text.length-m[2].length);
+      runs=run(prefix)+
+        "<w:r>"+rPr+'<w:fldChar w:fldCharType="begin"/></w:r>'+
+        "<w:r>"+rPr+'<w:instrText xml:space="preserve"> PAGE </w:instrText></w:r>'+
+        "<w:r>"+rPr+'<w:fldChar w:fldCharType="separate"/></w:r>'+
+        run(m[2])+
+        "<w:r>"+rPr+'<w:fldChar w:fldCharType="end"/></w:r>';
+    }else runs=run(l.text);
+    return '<w:p><w:pPr><w:jc w:val="'+(l.align||"center")+
+      '"/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>'+runs+"</w:p>";
+  }).join("");
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+    "<w:"+kind+' xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+
+    (body||"<w:p/>")+"</w:"+kind+">";
+}
+function makeDocx(pages,metaIn){
   var enc=new TextEncoder();
-  var body="";
+  var meta=metaIn||pages.meta||{};
+  meta={
+    bodyFamily:meta.bodyFamily||"Calibri",
+    bodySize:meta.bodySize||11,
+    lineRatio:meta.lineRatio||1.3,
+    pageW:meta.pageW||595,pageH:meta.pageH||842,
+    margins:meta.margins||{left:72,right:72,top:54,bottom:54},
+    header:meta.header||[],footer:meta.footer||[],
+    heading1Size:meta.heading1Size||(meta.bodySize||11)*1.5,
+    heading2Size:meta.heading2Size||(meta.bodySize||11)*1.25
+  };
+  var textWidthPt=Math.max(200,meta.pageW-meta.margins.left-meta.margins.right);
+  var textHeightPt=Math.max(200,meta.pageH-meta.margins.top-meta.margins.bottom);
+  var images=[],body="";
   pages.forEach(function(blocks,pi){
     if(pi>0)body+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+    var imgScale=1,onlyImgs=blocks.length&&blocks.every(function(b){return b.type==="img"||!b.text;});
+    if(onlyImgs){
+      var totalH=blocks.reduce(function(a,b){
+        if(b.type!=="img")return a;
+        var w=Math.min(b.img.wPt,textWidthPt);return a+b.img.hPt*(w/b.img.wPt)+18;
+      },0);
+      if(totalH>textHeightPt)imgScale=textHeightPt/totalH;
+    }
     if(!blocks.length)body+="<w:p/>";
     blocks.forEach(function(b){
+      if(b.type==="img"&&b.img&&b.img.data){
+        var idx=images.length;images.push(b.img);
+        var wPt=Math.min(b.img.wPt,textWidthPt)*imgScale;
+        var hPt=b.img.hPt*(wPt/b.img.wPt);
+        if(hPt>textHeightPt){hPt=textHeightPt;wPt=b.img.wPt*(hPt/b.img.hPt);}
+        var cx=Math.round(wPt*12700),cy=Math.round(hPt*12700);
+        body+='<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="60" w:after="120"/></w:pPr>'+
+          "<w:r><w:drawing>"+
+          '<wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0">'+
+          '<wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+(idx+1)+'" name="Image '+(idx+1)+'"/>'+
+          '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'+
+          '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'+
+          '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'+
+          '<pic:nvPicPr><pic:cNvPr id="'+(idx+1)+'" name="image'+(idx+1)+'.png"/><pic:cNvPicPr/></pic:nvPicPr>'+
+          '<pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rIdImg'+(idx+1)+'"/>'+
+          "<a:stretch><a:fillRect/></a:stretch></pic:blipFill>"+
+          '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm>'+
+          '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>'+
+          "</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>";
+        return;
+      }
       var pPr="";
-      if(b.type==="h")pPr='<w:pPr><w:pStyle w:val="Heading'+(b.level===1?1:2)+'"/></w:pPr>';
-      else if(b.type==="li")pPr='<w:pPr><w:ind w:left="360" w:hanging="180"/><w:spacing w:after="60"/></w:pPr>';
-      else pPr='<w:pPr><w:spacing w:after="120"/></w:pPr>';
+      if(b.type==="h"){
+        pPr='<w:pPr><w:pStyle w:val="Heading'+(b.level===1?1:2)+'"/>'+
+          '<w:keepNext/><w:jc w:val="'+(b.align==="center"?"center":"left")+'"/></w:pPr>';
+      }else if(b.type==="li"){
+        pPr='<w:pPr><w:pStyle w:val="BodyText"/><w:ind w:left="360" w:hanging="180"/>'+
+          '<w:jc w:val="'+(b.align==="center"?"center":"both")+'"/><w:spacing w:after="60"/></w:pPr>';
+      }else{
+        pPr='<w:pPr><w:pStyle w:val="BodyText"/>'+
+          '<w:jc w:val="'+(b.align==="center"?"center":(b.align==="right"?"right":"both"))+'"/></w:pPr>';
+      }
       var runs=(b.runs&&b.runs.length)?b.runs:[{text:b.text,bold:false,italic:false}];
       body+="<w:p>"+pPr+runs.map(function(r){
-        var rPr=(r.bold||r.italic)?"<w:rPr>"+(r.bold?"<w:b/>":"")+(r.italic?"<w:i/>":"")+"</w:rPr>":"";
-        return "<w:r>"+rPr+'<w:t xml:space="preserve">'+xmlEsc(r.text)+"</w:t></w:r>";
+        return docxRunXml(r,meta,b.type==="h"?null:b.size);
       }).join("")+"</w:p>";
     });
   });
+  var tw=function(pt){return Math.round(pt*20);};
+  var sectPr="<w:sectPr>"+
+    (meta.header.length?'<w:headerReference w:type="default" r:id="rIdHeader"/>':"")+
+    (meta.footer.length?'<w:footerReference w:type="default" r:id="rIdFooter"/>':"")+
+    '<w:pgSz w:w="'+tw(meta.pageW)+'" w:h="'+tw(meta.pageH)+'"/>'+
+    '<w:pgMar w:top="'+tw(meta.margins.top)+'" w:bottom="'+tw(meta.margins.bottom)+
+    '" w:left="'+tw(meta.margins.left)+'" w:right="'+tw(meta.margins.right)+
+    '" w:header="360" w:footer="360"/></w:sectPr>';
   var documentXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
-    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+
-    '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:bottom="1440" w:left="1440" w:right="1440"/></w:sectPr></w:body></w:document>';
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '+
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>'+
+    body+sectPr+"</w:body></w:document>";
+  var fam=xmlEsc(meta.bodyFamily),szHalf=Math.round(meta.bodySize*2);
+  var lineTwips=Math.min(360,Math.max(240,Math.round(meta.lineRatio*185)));
   var stylesXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
     '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+
-    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:rPr><w:sz w:val="22"/></w:rPr></w:style>'+
-    '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:before="240" w:after="120"/></w:pPr><w:rPr><w:b/><w:sz w:val="36"/></w:rPr></w:style>'+
-    '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:before="200" w:after="100"/></w:pPr><w:rPr><w:b/><w:sz w:val="28"/></w:rPr></w:style></w:styles>';
+    '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="'+fam+'" w:hAnsi="'+fam+
+    '" w:eastAsia="'+fam+'" w:cs="'+fam+'"/><w:sz w:val="'+szHalf+'"/><w:szCs w:val="'+szHalf+
+    '"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="60" w:line="'+lineTwips+
+    '" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'+
+    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/>'+
+    '<w:qFormat/><w:pPr><w:jc w:val="both"/><w:spacing w:after="60" w:line="'+lineTwips+
+    '" w:lineRule="auto"/></w:pPr><w:rPr><w:rFonts w:ascii="'+fam+'" w:hAnsi="'+fam+
+    '"/><w:sz w:val="'+szHalf+'"/></w:rPr></w:style>'+
+    '<w:style w:type="paragraph" w:styleId="BodyText"><w:name w:val="Body Text"/>'+
+    '<w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:jc w:val="both"/>'+
+    '<w:spacing w:after="60" w:line="'+lineTwips+'" w:lineRule="auto"/></w:pPr>'+
+    '<w:rPr><w:rFonts w:ascii="'+fam+'" w:hAnsi="'+fam+'"/><w:sz w:val="'+szHalf+'"/></w:rPr></w:style>'+
+    '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/>'+
+    '<w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:jc w:val="left"/>'+
+    '<w:spacing w:before="180" w:after="80" w:line="260" w:lineRule="auto"/>'+
+    '<w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:rFonts w:ascii="'+fam+'" w:hAnsi="'+fam+
+    '"/><w:b/><w:sz w:val="'+Math.round(meta.heading1Size*2)+'"/></w:rPr></w:style>'+
+    '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/>'+
+    '<w:basedOn w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:jc w:val="left"/>'+
+    '<w:spacing w:before="140" w:after="60" w:line="260" w:lineRule="auto"/>'+
+    '<w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:rFonts w:ascii="'+fam+'" w:hAnsi="'+fam+
+    '"/><w:b/><w:sz w:val="'+Math.round(meta.heading2Size*2)+'"/></w:rPr></w:style></w:styles>';
   var contentTypes='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
     '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'+
     '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+
     '<Default Extension="xml" ContentType="application/xml"/>'+
+    (images.length?'<Default Extension="png" ContentType="image/png"/>':"")+
     '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'+
-    '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>';
+    '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'+
+    (meta.header.length?'<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>':"")+
+    (meta.footer.length?'<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>':"")+
+    "</Types>";
   var rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
     '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
     '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
   var docRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
     '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
-    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
-  return makeZip([
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'+
+    (meta.header.length?'<Relationship Id="rIdHeader" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>':"")+
+    (meta.footer.length?'<Relationship Id="rIdFooter" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>':"")+
+    images.map(function(im,i){
+      return '<Relationship Id="rIdImg'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image'+(i+1)+'.png"/>';
+    }).join("")+"</Relationships>";
+  var files=[
     {name:"[Content_Types].xml",data:enc.encode(contentTypes)},
     {name:"_rels/.rels",data:enc.encode(rels)},
     {name:"word/document.xml",data:enc.encode(documentXml)},
     {name:"word/styles.xml",data:enc.encode(stylesXml)},
     {name:"word/_rels/document.xml.rels",data:enc.encode(docRels)}
-  ]);
+  ];
+  if(meta.header.length)files.push({name:"word/header1.xml",data:enc.encode(headerFooterXml("hdr",meta.header,meta))});
+  if(meta.footer.length)files.push({name:"word/footer1.xml",data:enc.encode(headerFooterXml("ftr",meta.footer,meta))});
+  images.forEach(function(im,i){files.push({name:"word/media/image"+(i+1)+".png",data:im.data});});
+  return makeZip(files);
 }
 function pagesToPlainText(pages){
-  return pages.map(function(blocks){return blocks.map(function(b){return b.text;}).join("\n\n");}).join("\n\n--- Page break ---\n\n");
+  return pages.map(function(blocks){return blocks.filter(function(b){return b.text;}).map(function(b){return b.text;}).join("\n\n");}).join("\n\n--- Page break ---\n\n");
 }
 async function getPdfPagesWithOcr(root,f,forceOcr){
   var bytes=await checkPdf(f);
@@ -881,7 +1268,7 @@ async function getPdfPagesWithOcr(root,f,forceOcr){
     busy(root,"This looks like a scanned PDF (no text layer), so OCR will read it instead…");
     return{pages:await ocrPages(root,bytes),usedOcr:true};
   }
-  return{pages:pages,usedOcr:false,removedHeaderFooter:pages.removedHeaderFooter||0};
+  return{pages:pages,usedOcr:false,meta:pages.meta,removedHeaderFooter:pages.removedHeaderFooter||0};
 }
 /* crop preview drag */
 function setupCrop(root){
