@@ -913,7 +913,16 @@ function pageImagePlacements(ops){
     if(fn===OPS.save)stack.push(ctm.slice());
     else if(fn===OPS.restore)ctm=stack.pop()||[1,0,0,1,0,0];
     else if(fn===OPS.transform)ctm=matMul(args,ctm);
-    else if(fn===OPS.paintImageXObject||fn===OPS.paintInlineImageXObject){
+    else if(fn===OPS.paintFormXObjectBegin){
+      /* Images inside a form XObject are placed by the form matrix;
+         ignoring it put them at the wrong size/position (or off-page),
+         so scanned/cover pages inside forms were dropped. */
+      stack.push(ctm.slice());
+      if(args&&args[0]&&args[0].length===6)ctm=matMul(args[0],ctm);
+    }
+    else if(fn===OPS.paintFormXObjectEnd)ctm=stack.pop()||[1,0,0,1,0,0];
+    else if(fn===OPS.paintImageXObject||fn===OPS.paintInlineImageXObject||
+            fn===OPS.paintImageMaskXObject){
       var xs=[],ys=[];
       [[0,0],[1,0],[0,1],[1,1]].forEach(function(pt){
         xs.push(ctm[0]*pt[0]+ctm[2]*pt[1]+ctm[4]);
@@ -972,10 +981,25 @@ async function extractTextPages(bytes,onPage){
     pageLines.push(lines);
     /* Embedded images with placement, for the Word output. */
     var imgs=[];
-    var pageTextChars=lines.reduce(function(a,l){return a+l.text.length;},0);
-    /* Image-only page (cover/scan): in the browser, render the whole page
-       to one image so layout/logo compositing is preserved exactly. */
-    if(pageTextChars<50&&typeof document!=="undefined"&&document.createElement){
+    var placements=[];
+    if(ops){try{placements=pageImagePlacements(ops);}catch(e){placements=[];}}
+    /* Body text only, excluding header/footer margin lines. A scanned
+       questions page can carry a full header+footer text layer
+       (~100 chars) while its actual content is one big image, so the
+       old "total text < 50 chars" test never rendered it and the page
+       vanished from the Word output. */
+    var bodyTextChars=lines.reduce(function(a,l){
+      return a+((l.y>vp.height*0.09&&l.y<vp.height*0.9)?l.text.length:0);
+    },0);
+    var imgCoverage=placements.reduce(function(a,pl){
+      var w=Math.min(pl.w,vp.width),h=Math.min(pl.h,vp.height);
+      return a+Math.max(0,w)*Math.max(0,h);
+    },0)/(vp.width*vp.height);
+    var sparseImagePage=bodyTextChars<250&&imgCoverage>0.15;
+    /* Image/sparse page (cover, scan, questions sheet): in the browser,
+       render the whole page to one image so nothing on it is lost. */
+    if((bodyTextChars<50||sparseImagePage)&&
+       typeof document!=="undefined"&&document.createElement){
       try{
         var rvp=page.getViewport({scale:2});
         var rc=document.createElement("canvas");
@@ -984,29 +1008,30 @@ async function extractTextPages(bytes,onPage){
         rx.fillStyle="#ffffff";rx.fillRect(0,0,rc.width,rc.height);
         await page.render({canvasContext:rx,viewport:rvp}).promise;
         var rblob=await canvasBlob(rc,"image/png");
-        imgs.push({type:"img",text:"",y:vp.height,centerY:vp.height/2,
+        imgs.push({type:"img",text:"",y:vp.height,centerY:vp.height/2,fullPage:true,rendered:true,
           img:{data:new Uint8Array(await rblob.arrayBuffer()),wPt:vp.width,hPt:vp.height}});
       }catch(e){imgs=[];/* fall back to embedded-image extraction below */}
     }
     if(!imgs.length&&ops&&imgBudget>0){
       var textChars=lines.reduce(function(a,l){return a+l.text.length;},0);
-      var placements=[];
-      try{placements=pageImagePlacements(ops);}catch(e){placements=[];}
       for(var pi2=0;pi2<placements.length&&imgBudget>0;pi2++){
         var pl=placements[pi2];
         if(pl.w<10||pl.h<10)continue;
         var centerY=pl.y+pl.h/2;
-        /* Header/footer-zone artwork (logos) is skipped in the body;
-           the repeated header/footer text is kept as Word header/footer. */
-        if(centerY>vp.height*0.92||centerY<vp.height*0.05)continue;
+        /* Header/footer-zone artwork (logos) is skipped in the body,
+           unless this is a sparse image page whose content that
+           artwork may be; the repeated header/footer text is kept as
+           Word header/footer either way. */
+        if(!sparseImagePage&&(centerY>vp.height*0.92||centerY<vp.height*0.05))continue;
         /* Full-page background behind real text would duplicate the page. */
-        if(pl.w*pl.h>vp.width*vp.height*0.9&&textChars>200)continue;
+        if(pl.w*pl.h>vp.width*vp.height*0.9&&bodyTextChars>250)continue;
         try{
           var imgObj=await resolvePdfImage(page,pl.ref);
           if(!imgObj)continue;
           var png=await imageToPng(imgObj);
           if(!png)continue;
           imgs.push({type:"img",text:"",y:pl.y+pl.h,centerY:centerY,
+            fullPage:pl.w*pl.h>vp.width*vp.height*0.5&&sparseImagePage,
             img:{data:png,wPt:pl.w,hPt:pl.h}});
           imgBudget--;
         }catch(e){/* one bad image must not fail the conversion */}
@@ -1323,6 +1348,10 @@ function makeDocx(pages,metaIn){
       return c;
     });
     if(!meaningful.length){prevText=null;prevImageOnly=false;return;}
+    /* A full-page render already contains the page's sparse text;
+       keeping the extracted text blocks too would duplicate it. */
+    var fullPageImg=meaningful.filter(function(b){return b.type==="img"&&b.fullPage&&b.rendered;});
+    if(fullPageImg.length)meaningful=fullPageImg.slice(0,1);
     var imageOnly=meaningful.every(function(b){return b.type==="img";});
     var first=meaningful[0];
     if(!imageOnly&&prevText&&first.type==="p"&&first.align!=="center"&&
