@@ -1135,25 +1135,70 @@ function makeDocx(pages,metaIn){
   var textWidthPt=Math.max(200,meta.pageW-meta.margins.left-meta.margins.right);
   var textHeightPt=Math.max(200,meta.pageH-meta.margins.top-meta.margins.bottom);
   var images=[],body="";
-  pages.forEach(function(blocks,pi){
-    if(pi>0)body+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
-    var imgScale=1,onlyImgs=blocks.length&&blocks.every(function(b){return b.type==="img"||!b.text;});
-    if(onlyImgs){
-      var totalH=blocks.reduce(function(a,b){
-        if(b.type!=="img")return a;
-        var w=Math.min(b.img.wPt,textWidthPt);return a+b.img.hPt*(w/b.img.wPt)+18;
-      },0);
-      if(totalH>textHeightPt)imgScale=textHeightPt/totalH;
+  /* Flatten pages into one continuous flow. A forced break after every
+     PDF page left most of a blank page whenever Word's text ran even
+     slightly longer than the PDF's, so breaks now happen only around
+     image-only pages (cover/scan pages), via pageBreakBefore on the
+     following paragraph — never as an empty paragraph. A paragraph
+     split across a PDF page boundary is rejoined instead of leaving
+     its tail as an orphan paragraph. */
+  var flat=[],prevText=null,prevImageOnly=false,started=false;
+  pages.forEach(function(blocks){
+    var meaningful=blocks.filter(function(b){
+      return (b.type==="img"&&b.img&&b.img.data)||(b.text&&b.text.trim());
+    }).map(function(b){
+      var c={};Object.keys(b).forEach(function(k){c[k]=b[k];});
+      if(b.runs)c.runs=b.runs.map(function(r){
+        var rc={};Object.keys(r).forEach(function(k){rc[k]=r[k];});return rc;
+      });
+      return c;
+    });
+    if(!meaningful.length){prevText=null;prevImageOnly=false;return;}
+    var imageOnly=meaningful.every(function(b){return b.type==="img";});
+    var first=meaningful[0];
+    if(!imageOnly&&prevText&&first.type==="p"&&first.align!=="center"&&
+       /^[a-z,;:)\]]/.test(first.text.trim())&&
+       !/[.!?]["”’)\]]*$/.test(prevText.text.trim())&&
+       (!first.size||!prevText.size||Math.abs(first.size-prevText.size)<=1.5)){
+      if(!first.runs||!first.runs.length)
+        first.runs=[{text:first.text,bold:false,italic:false}];
+      if(!prevText.runs||!prevText.runs.length)
+        prevText.runs=[{text:prevText.text,bold:false,italic:false}];
+      appendLine(prevText,first);
+      meaningful.shift();
     }
-    if(!blocks.length)body+="<w:p/>";
-    blocks.forEach(function(b){
+    var imgScale=1;
+    if(imageOnly){
+      var totalH=meaningful.reduce(function(a,b){
+        var w=Math.min(b.img.wPt,textWidthPt);
+        return a+b.img.hPt*(w/b.img.wPt);
+      },0);
+      if(totalH>textHeightPt*0.96)imgScale=(textHeightPt*0.96)/totalH;
+    }
+    var breakBefore=started&&(imageOnly||prevImageOnly);
+    meaningful.forEach(function(b,bi){
+      flat.push({b:b,breakBefore:bi===0&&breakBefore,
+        imageOnlyPage:imageOnly,imgScale:imgScale});
+    });
+    if(meaningful.length)started=true;
+    prevImageOnly=imageOnly;
+    var textBlocks=meaningful.filter(function(b){return b.type!=="img";});
+    if(textBlocks.length)prevText=textBlocks[textBlocks.length-1];
+    else if(imageOnly)prevText=null;
+  });
+  flat.forEach(function(entry){
+    var b=entry.b,imgScale=entry.imgScale;
+    var pb=entry.breakBefore?"<w:pageBreakBefore/>":"";
       if(b.type==="img"&&b.img&&b.img.data){
         var idx=images.length;images.push(b.img);
+        var maxH=entry.imageOnlyPage?textHeightPt*0.96:textHeightPt;
         var wPt=Math.min(b.img.wPt,textWidthPt)*imgScale;
         var hPt=b.img.hPt*(wPt/b.img.wPt);
-        if(hPt>textHeightPt){hPt=textHeightPt;wPt=b.img.wPt*(hPt/b.img.hPt);}
+        if(hPt>maxH){hPt=maxH;wPt=b.img.wPt*(hPt/b.img.hPt);}
         var cx=Math.round(wPt*12700),cy=Math.round(hPt*12700);
-        body+='<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="60" w:after="120"/></w:pPr>'+
+        body+='<w:p><w:pPr>'+pb+'<w:jc w:val="center"/><w:spacing w:before="'+
+          (entry.imageOnlyPage?0:60)+'" w:after="'+(entry.imageOnlyPage?0:120)+
+          '" w:line="240" w:lineRule="auto"/></w:pPr>'+
           "<w:r><w:drawing>"+
           '<wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0">'+
           '<wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+(idx+1)+'" name="Image '+(idx+1)+'"/>'+
@@ -1170,21 +1215,21 @@ function makeDocx(pages,metaIn){
       }
       var pPr="";
       if(b.type==="h"){
-        pPr='<w:pPr><w:pStyle w:val="Heading'+(b.level===1?1:2)+'"/>'+
+        pPr='<w:pPr><w:pStyle w:val="Heading'+(b.level===1?1:2)+'"/>'+pb+
           '<w:keepNext/><w:jc w:val="'+(b.align==="center"?"center":"left")+'"/></w:pPr>';
       }else if(b.type==="li"){
-        pPr='<w:pPr><w:pStyle w:val="BodyText"/><w:ind w:left="360" w:hanging="180"/>'+
+        pPr='<w:pPr><w:pStyle w:val="BodyText"/>'+pb+'<w:ind w:left="360" w:hanging="180"/>'+
           '<w:jc w:val="'+(b.align==="center"?"center":"both")+'"/><w:spacing w:after="60"/></w:pPr>';
       }else{
-        pPr='<w:pPr><w:pStyle w:val="BodyText"/>'+
+        pPr='<w:pPr><w:pStyle w:val="BodyText"/>'+pb+
           '<w:jc w:val="'+(b.align==="center"?"center":(b.align==="right"?"right":"both"))+'"/></w:pPr>';
       }
       var runs=(b.runs&&b.runs.length)?b.runs:[{text:b.text,bold:false,italic:false}];
       body+="<w:p>"+pPr+runs.map(function(r){
         return docxRunXml(r,meta,b.type==="h"?null:b.size);
       }).join("")+"</w:p>";
-    });
   });
+  if(!body)body="<w:p/>";
   var tw=function(pt){return Math.round(pt*20);};
   var sectPr="<w:sectPr>"+
     (meta.header.length?'<w:headerReference w:type="default" r:id="rIdHeader"/>':"")+
