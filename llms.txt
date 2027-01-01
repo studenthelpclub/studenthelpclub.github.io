@@ -1,139 +1,151 @@
 # SHC Tools — Shift Hours Calculator
 
-> Free hourly-pay calculators, tools, and plain-English guides for hourly and shift workers in the United States and Canada. Every calculator shows the math, runs in the browser, and needs no sign-up. Contact: support@shctools.in. Last updated: 2026-12-31.
+> Free hourly-pay calculators for US and Canada workers (2027 tax figures from official sources), plus PDF, image, everyday and text tools for everyone. All tools run in the browser: no sign-up, files never uploaded. Contact: support@shctools.in
 
-## Calculators
-- [Time Card Calculator](https://shctools.in/time-card-calculator): Clock in and out, subtract unpaid breaks, and see paid hours and gross pay.
-- [Overtime Calculator](https://shctools.in/overtime-calculator): Time-and-a-half, double time, or a custom overtime rate.
-- [California Overtime Calculator](https://shctools.in/california-overtime-calculator): Daily overtime, double time after 12 hours, and the 7th-day rule.
-- [Hours Worked Calculator](https://shctools.in/hours-worked-calculator): Start and end time minus breaks, in decimal hours.
-- [Hourly to Salary Calculator](https://shctools.in/hourly-to-salary-calculator): Turn an hourly wage into weekly, biweekly, monthly, and yearly pay.
-- [Salary to Hourly Calculator](https://shctools.in/salary-to-hourly-calculator): Turn a yearly salary into an hourly rate and per-period pay.
-- [Biweekly Paycheck Calculator](https://shctools.in/biweekly-paycheck-calculator): Gross pay every two weeks, plus your 3-paycheck months.
-- [PTO Accrual Calculator](https://shctools.in/pto-accrual-calculator): How many PTO hours you earn per paycheck and per year.
-- [PTO Payout Calculator](https://shctools.in/pto-payout-calculator): Estimate the cash value of unused paid time off.
-- [Shift Differential Calculator](https://shctools.in/shift-differential-calculator): Night shift and weekend differential pay, in dollars or percent.
-- [Raise Calculator](https://shctools.in/raise-calculator): Compare old and new pay: percent raise and extra money per year.
-- [Canada GST/HST Calculator](https://shctools.in/canada-gst-hst-calculator): Add or remove GST, HST, PST, RST, and QST by province.
+## Paycheck & Take-Home Pay
 
-- [Texas Paycheck Calculator](https://shctools.in/texas-paycheck-calculator): 2027 take-home pay in Texas after federal tax and FICA; no state income tax.
-- [Florida Paycheck Calculator](https://shctools.in/florida-paycheck-calculator): 2027 take-home pay in Florida after federal tax and FICA; no state income tax.
-- [Illinois Paycheck Calculator](https://shctools.in/illinois-paycheck-calculator): 2027 take-home pay with Illinois flat 4.95% state tax.
-- [Ontario Take-Home Pay Calculator](https://shctools.in/ontario-take-home-pay-calculator): 2027 salary after federal and Ontario tax, CPP, CPP2, EI, and health premium.
-- [Washington Paycheck Calculator](https://shctools.in/washington-paycheck-calculator): 2027 take-home pay in Washington; no income tax, WA Cares and Paid Leave premiums included.
-- [North Carolina Paycheck Calculator](https://shctools.in/north-carolina-paycheck-calculator): 2027 take-home pay with North Carolina flat 3.49% state tax.
-- [Georgia Paycheck Calculator](https://shctools.in/georgia-paycheck-calculator): 2027 take-home pay with Georgia flat 4.99% state tax.
-- [Ohio Paycheck Calculator](https://shctools.in/ohio-paycheck-calculator): 2027 take-home pay with Ohio state tax; local taxes excluded.
-- [Alberta Take-Home Pay Calculator](https://shctools.in/alberta-take-home-pay-calculator): 2027 salary after federal and Alberta tax, CPP, CPP2, and EI.
-- [British Columbia Take-Home Pay Calculator](https://shctools.in/british-columbia-take-home-pay-calculator): 2027 salary after federal and BC tax, CPP, CPP2, and EI.
+- [Biweekly Paycheck Calculator](https://shctools.in/biweekly-paycheck-calculator): Free biweekly paycheck calculator: gross pay every two weeks from your hourly rate and hours, yearly pay, and which months have 3 paychecks.
+- [Canada GST/HST Calculator](https://shctools.in/canada-gst-hst-calculator): Free Canada GST/HST calculator by province for 2027: add or remove GST, HST, PST, RST and QST, with combined rates for every province and te
+- [Texas Paycheck Calculator 2027](https://shctools.in/texas-paycheck-calculator): Free Texas paycheck calculator for 2027: take-home pay after federal income tax and FICA. Texas has no state income tax. Hourly and salary m
+- [Florida Paycheck Calculator 2027](https://shctools.in/florida-paycheck-calculator): Free Florida paycheck calculator for 2027: take-home pay after federal income tax and FICA. Florida has no state income tax. Hourly and sala
+- [Illinois Paycheck Calculator 2027](https://shctools.in/illinois-paycheck-calculator): Free Illinois paycheck calculator for 2027: take-home pay after federal tax, FICA and Illinois flat 4.95% state tax. Hourly and salary modes
+- [Ontario Take-Home Pay Calculator 2027](https://shctools.in/ontario-take-home-pay-calculator): Free Ontario take-home pay calculator for 2027: salary after federal and Ontario tax, surtax, health premium, CPP, CPP2 and EI. Math shown s
+- [Washington Paycheck Calculator 2027](https://shctools.in/washington-paycheck-calculator): Free Washington paycheck calculator for 2027: take-home pay after federal tax, FICA, WA Cares and Paid Leave premiums. No state income tax. 
+- [North Carolina Paycheck Calculator 2027](https://shctools.in/north-carolina-paycheck-calculator): Free North Carolina paycheck calculator for 2027: take-home pay after federal tax, FICA and NC flat 3.49% state tax. Hourly and salary modes
+- [Georgia Paycheck Calculator 2027](https://shctools.in/georgia-paycheck-calculator): Free Georgia paycheck calculator for 2027: take-home pay after federal tax, FICA, and Georgia's flat 4.99% state tax. Hourly and salary mode
+- [Ohio Paycheck Calculator 2027](https://shctools.in/ohio-paycheck-calculator): Free Ohio paycheck calculator for 2027: take-home pay after federal tax, FICA and Ohio state tax. Local city taxes excluded. Hourly and sala
+- [Alberta Take-Home Pay Calculator 2027](https://shctools.in/alberta-take-home-pay-calculator): Free Alberta take-home pay calculator for 2027: salary after federal and Alberta tax, CPP, CPP2, and EI. Hourly and salary modes, with the m
+- [British Columbia Take-Home Pay Calculator 2027](https://shctools.in/british-columbia-take-home-pay-calculator): Free British Columbia take-home pay calculator for 2027: salary after federal and BC tax, CPP, CPP2, and EI. Hourly and salary modes, with t
+- [California Paycheck Calculator 2027](https://shctools.in/california-paycheck-calculator): Free California paycheck calculator: 2027 take-home pay after federal tax, California income tax, 1.4% SDI and FICA. Hourly and salary modes
+- [New York Paycheck Calculator 2027](https://shctools.in/new-york-paycheck-calculator): Free New York paycheck calculator for 2027: NY State tax, NYC and Yonkers toggles, Paid Family Leave, federal tax and FICA take-home pay.
+- [No Tax on Tips & Overtime Calculator](https://shctools.in/no-tax-on-tips-overtime-calculator): Estimate the 2025–2028 federal deduction for qualified tips (up to $25,000) and overtime premium pay (up to $12,500), with phase-outs.
+- [Bonus & Commission Tax Calculator 2027](https://shctools.in/bonus-tax-calculator): Free bonus and commission tax calculator: 22% federal supplemental withholding, FICA, state tax, net pay and gross-up to a target amount.
+- [Two Jobs Tax Calculator 2027 (W-4 Helper)](https://shctools.in/two-jobs-tax-calculator): Free two jobs tax calculator using the 2027 Form W-4 Multiple Jobs Worksheet: annual extra tax and Step 4(c) extra withholding per paycheck.
+- [Quebec Take-Home Pay Calculator 2027](https://shctools.in/quebec-take-home-pay-calculator): Free Quebec take-home pay calculator for 2027: federal tax with 16.5% abatement, Quebec tax, QPP, QPP2, EI and QPIP. Hourly and salary modes
+- [Pennsylvania Paycheck Calculator 2027](https://shctools.in/pennsylvania-paycheck-calculator): Free Pennsylvania paycheck calculator for 2027: take-home pay after federal tax, FICA, PA flat 3.07% tax, local EIT and Philadelphia wage ta
+- [Canada Statutory Holiday Pay Calculator by Province](https://shctools.in/canada-stat-holiday-pay-calculator): Statutory holiday pay and vacation pay calculator for every Canadian province plus federal rules: formulas, eligibility and worked examples.
+- [Canada EI Calculator 2027: Employment Insurance Benefits](https://shctools.in/canada-ei-calculator): Estimate Canada Employment Insurance benefits for 2027: 55% of insurable earnings up to $749 a week, best weeks, duration and waiting period
+- [Michigan Paycheck Calculator 2027](https://shctools.in/michigan-paycheck-calculator): Free Michigan paycheck calculator for 2027: take-home pay after federal tax, FICA and Michigan flat 4.25% tax, with optional city tax.
+- [Arizona Paycheck Calculator 2027](https://shctools.in/arizona-paycheck-calculator): Free Arizona paycheck calculator for 2027: take-home pay after federal tax, FICA and Arizona flat 2.5% state tax. Hourly and salary modes.
 
-- [California Paycheck Calculator](https://shctools.in/california-paycheck-calculator): 2027 take-home pay with California income tax and 1.4% SDI.
-- [New York Paycheck Calculator](https://shctools.in/new-york-paycheck-calculator): 2027 NY State, NYC and Yonkers take-home pay with Paid Family Leave.
-- [No Tax on Tips & Overtime Calculator](https://shctools.in/no-tax-on-tips-overtime-calculator): 2025-2028 qualified tips (up to $25,000) and overtime premium (up to $12,500) deduction estimator.
-- [Bonus & Commission Tax Calculator](https://shctools.in/bonus-tax-calculator): 22% supplemental withholding, FICA, net pay and gross-up.
-- [Two Jobs Tax Calculator](https://shctools.in/two-jobs-tax-calculator): 2027 Form W-4 Multiple Jobs Worksheet extra withholding per paycheck.
-- [Quebec Take-Home Pay Calculator](https://shctools.in/quebec-take-home-pay-calculator): 2027 federal tax with 16.5% abatement, Quebec tax, QPP, QPP2, EI and QPIP.
-- [Pennsylvania Paycheck Calculator](https://shctools.in/pennsylvania-paycheck-calculator): 2027 take-home pay with PA flat 3.07% tax, local EIT and Philadelphia wage tax.
-- [Michigan Paycheck Calculator](https://shctools.in/michigan-paycheck-calculator): 2027 take-home pay with Michigan flat 4.25% tax, personal exemption and city tax option.
-- [Arizona Paycheck Calculator](https://shctools.in/arizona-paycheck-calculator): 2027 take-home pay with Arizona flat 2.5% tax.
-- [Canada Stat Holiday Pay Calculator](https://shctools.in/canada-stat-holiday-pay-calculator): Statutory holiday pay and vacation pay formulas, eligibility and calculator for every province plus federal.
-- [Canada EI Calculator](https://shctools.in/canada-ei-calculator): 2027 Employment Insurance estimate, 55% of insurable earnings up to $749/week.
+## Work Hours & Pay
 
-## Free Tools
-- [Weekly Timesheet Generator](https://shctools.in/timesheet-generator): Make a printable weekly timesheet with total and overtime hours.
-- [Shift Schedule Maker](https://shctools.in/shift-schedule-maker): Build and print a weekly shift schedule for your team.
-- [Paycheck Calendar](https://shctools.in/paycheck-calendar): See your next 12 paydays and 3-paycheck months.
-- [Minimum Wage by State & Province 2027](https://shctools.in/minimum-wage-by-state): 2027 US state and current Canadian province minimum wages.
-- [Work Hours Tracker](https://shctools.in/work-hours-tracker): Punch in and out; data stays in your browser.
-- [Meal & Rest Break Laws by State](https://shctools.in/meal-and-rest-break-laws-by-state): Meal and paid rest break requirements for adult employees in every US state.
-- [Final Paycheck Laws by State](https://shctools.in/final-paycheck-laws-by-state): When final pay is due after quitting or being fired, by state.
-- [Overtime Laws by State](https://shctools.in/overtime-laws-by-state): Daily overtime, double time, 7th-day and Sunday premium rules by state.
-- [Pay Frequency Laws by State](https://shctools.in/pay-frequency-laws-by-state): How often employers must pay hourly workers in each state.
-- [PTO Request Email Generator](https://shctools.in/pto-request-email-generator): Generate a polite time-off request email plus a short chat version.
-- [Shift Swap Request Generator](https://shctools.in/shift-swap-request-generator): Generate a shift swap request message or email.
+- [Time Card Calculator with Lunch Breaks & Overtime](https://shctools.in/time-card-calculator): Free time card calculator: enter clock in/out times and unpaid breaks to get paid hours, regular and overtime hours, and gross pay in USD or
+- [Overtime Pay Calculator: Time-and-a-Half & Double Time](https://shctools.in/overtime-calculator): Free overtime calculator for US and Canada workers: regular pay, time-and-a-half or double-time overtime pay, and weekly or biweekly gross p
+- [California Overtime Calculator](https://shctools.in/california-overtime-calculator): Free California overtime calculator: time-and-a-half after 8 hours a day or 40 a week, double time after 12 hours and on the 7th day. Shows 
+- [Hours Worked Calculator](https://shctools.in/hours-worked-calculator): Free hours worked calculator: enter clock-in and clock-out times, subtract unpaid breaks, and get paid hours in decimal form plus gross pay.
+- [Hourly to Salary Calculator](https://shctools.in/hourly-to-salary-calculator): Convert hourly pay to weekly, biweekly, monthly, and yearly salary in USD or CAD. Example: $20/hour at 40 hours a week is $41,600 a year bef
+- [Salary to Hourly Calculator](https://shctools.in/salary-to-hourly-calculator): Convert annual salary to hourly pay in USD or CAD, with weekly, biweekly, and monthly amounts. Example: $41,600 a year at 40 hours a week is
+- [PTO Accrual Calculator](https://shctools.in/pto-accrual-calculator): Free PTO accrual calculator: convert yearly PTO hours into hours earned per paycheck, per month and per hour worked, with a worked example a
+- [PTO Payout Calculator: Cash Value of Unused PTO](https://shctools.in/pto-payout-calculator): Estimate the gross cash value of unused PTO or vacation hours in USD or CAD, with an optional withholding estimate clearly labelled as an es
+- [Shift Differential Calculator](https://shctools.in/shift-differential-calculator): Free shift differential calculator: add a night, evening, or weekend differential in dollars or percent to your hourly rate and see total pa
+- [Raise Calculator](https://shctools.in/raise-calculator): Free raise calculator: compare old and new hourly rate or salary to see the percent raise and extra pay per week, paycheck, month, and year.
+- [Weekly Timesheet Generator — Free & Printable](https://shctools.in/timesheet-generator): Free weekly timesheet maker: enter daily clock in/out times and breaks, see total and overtime hours, then print or save as PDF. No sign-up.
+- [Shift Schedule Maker for Small Teams](https://shctools.in/shift-schedule-maker): Free shift schedule maker for small teams: add employees, assign daily shifts, see total hours per person, and print a clean weekly schedule
+- [Paycheck Calendar — Your Next 12 Paydays](https://shctools.in/paycheck-calendar): Free paycheck calendar: enter your first payday and pay frequency to see your next 12 pay dates and which months have 3 paychecks. No sign-u
+- [Work Hours Tracker — Punch In & Out](https://shctools.in/work-hours-tracker): Free punch in/out work hours tracker that saves entries only in your browser: clock in, clock out, breaks, week total, and gross pay estimat
+- [Tip Calculator](https://shctools.in/tip-calculator): Free tip calculator: work out the tip, tax, total bill, and exactly what each person pays when splitting a restaurant bill between friends.
 
-- [Tipped Minimum Wage by State](https://shctools.in/tipped-minimum-wage-by-state): Cash wage, tip credit, make-up pay calculator and tip tracker.
-- [Paid Sick Leave by State](https://shctools.in/paid-sick-leave-by-state): Accrual rates, caps, waiting periods and accrual calculator.
-- [Wage Claim Finder](https://shctools.in/wage-claim-finder): Where to file an unpaid wage claim in every US state, deadlines and caps, plus demand letter generator.
-- [Resignation Letter Generator](https://shctools.in/resignation-letter-generator): Two weeks' notice, one week or immediate resignation letters plus short version.
-- [Availability Form Generator](https://shctools.in/availability-form-generator): Weekly availability statement for job applications and shift work.
-- [Tax Deadlines Calendar 2027](https://shctools.in/tax-deadlines-calendar): US and Canada 2027 tax dates: W-2, T4, Tax Day, RRSP, estimated tax.
+## Laws & Wage Lookups
 
-## Everyday Tools (global, any country/currency)
-- [Everyday Tools](https://shctools.in/everyday-tools): Index of 12 free everyday tools for everyone.
-- [Percentage Calculator](https://shctools.in/percentage-calculator): Percent of, increase/decrease, percentage difference.
-- [EMI Loan Calculator](https://shctools.in/emi-loan-calculator): Monthly loan payment, total interest, year-by-year balance; USD/CAD/INR/EUR/GBP.
-- [Compound Interest Calculator](https://shctools.in/compound-interest-calculator): Savings growth with monthly deposits, year-by-year table.
-- [Tip Calculator](https://shctools.in/tip-calculator): Tip, tax, total and split per person.
-- [Discount Calculator](https://shctools.in/discount-calculator): Sale price, savings, original price from a markdown.
-- [Age Calculator](https://shctools.in/age-calculator): Exact age in years/months/days, total days, next birthday.
-- [Date Difference Calculator](https://shctools.in/date-difference-calculator): Days/weeks/business days between dates; add or subtract days.
-- [Unit Converter](https://shctools.in/unit-converter): Length, weight, temperature, volume and speed conversions.
-- [Password Generator](https://shctools.in/password-generator): Strong random passwords generated locally with crypto.getRandomValues.
-- [QR Code Generator](https://shctools.in/qr-code-generator): QR codes for links/Wi-Fi/text generated locally; SVG download.
-- [Word Counter](https://shctools.in/word-counter): Words, characters, sentences, paragraphs, reading/speaking time.
-- [Time Zone Converter](https://shctools.in/time-zone-converter): Convert times between major zones, daylight saving handled via Intl.
+- [Minimum Wage by State & Province (2027)](https://shctools.in/minimum-wage-by-state): Minimum wage lookup for every US state (January 1, 2027 rates) and Canadian province and territory, with effective dates and official source
+- [Meal and Rest Break Laws by State](https://shctools.in/meal-and-rest-break-laws-by-state): Meal break and paid rest break rules for adult employees in every US state: 30-minute lunches, paid 10-minute breaks, and states with no req
+- [Final Paycheck Laws by State](https://shctools.in/final-paycheck-laws-by-state): When your final paycheck is due after quitting or being fired in every US state: immediate-pay and 72-hour rules, next-payday states and pen
+- [Overtime Laws by State](https://shctools.in/overtime-laws-by-state): Which states require daily overtime after 8 hours, double time, 7th-day or Sunday premium pay — and where the federal weekly 40-hour rule is
+- [Pay Frequency Laws by State](https://shctools.in/pay-frequency-laws-by-state): How often employers must pay hourly workers in every US state: weekly-pay states like New York, semimonthly states like California and Texas
+- [Tipped Minimum Wage by State 2027](https://shctools.in/tipped-minimum-wage-by-state): Tipped minimum wage in every state for 2027: cash wage, maximum tip credit, make-up pay calculator and a free tip tracker. DOL figures.
+- [Paid Sick Leave by State 2027](https://shctools.in/paid-sick-leave-by-state): Paid sick leave laws in 20 states plus DC for 2027: accrual rate, annual cap, waiting period and employer size, with an accrual calculator.
+- [Wage Claim Finder: How to File an Unpaid Wage Claim by State](https://shctools.in/wage-claim-finder): How to file an unpaid wage claim in every US state: agency, official link, deadline and caps, plus a free demand letter generator.
+- [Tax Deadlines Calendar 2027: US & Canada](https://shctools.in/tax-deadlines-calendar): 2027 tax deadlines for US and Canada hourly workers: W-2 and T4 dates, Tax Day April 15, Canada April 30, RRSP and estimated tax dates.
+
+## PDF Tools
+
+- [PDF & Image Tools](https://shctools.in/pdf-tools): Free PDF and image tools: merge, split, compress, rotate, PDF to Word, PDF to JPG, JPG to PDF, OCR, watermark, page numbers, image compresso
+- [Merge PDF](https://shctools.in/merge-pdf): Merge PDF files free online. Combine multiple PDFs into one in your browser — files never leave your device, no sign-up, no upload, up to 50
+- [Split PDF](https://shctools.in/split-pdf): Split a PDF free online: extract page ranges or save every page as its own PDF, in your browser with no upload and no sign-up.
+- [Extract PDF Pages](https://shctools.in/extract-pdf-pages): Extract specific pages from a PDF free online and save them as a new PDF. Runs in your browser — no upload, no sign-up, no watermark.
+- [Rotate PDF](https://shctools.in/rotate-pdf): Rotate PDF pages 90, 180, or 270 degrees free online — all pages or only the ones you pick. In your browser, no upload, no sign-up.
+- [JPG to PDF](https://shctools.in/jpg-to-pdf): Convert JPG and PNG images to PDF free online. One image per page, A4, Letter, or fit-to-image. In your browser — no upload, no sign-up.
+- [PDF to JPG](https://shctools.in/pdf-to-jpg): Convert PDF pages to JPG images free online, up to 3x resolution. Multi-page PDFs download as a ZIP. In your browser — no upload.
+- [Compress PDF](https://shctools.in/compress-pdf): Compress a PDF free online to make it smaller for email and uploads. Best for scanned PDFs. Runs in your browser — no upload, no sign-up.
+- [Add Page Numbers to PDF](https://shctools.in/add-page-numbers-to-pdf): Add page numbers to a PDF free online — choose position and starting number. Runs in your browser with no upload and no sign-up.
+- [PDF Watermark](https://shctools.in/pdf-watermark): Add a text watermark like CONFIDENTIAL or DRAFT to every PDF page, free online. Diagonal, adjustable opacity, in your browser — no upload.
+- [PDF to Word](https://shctools.in/pdf-to-word): Convert PDF to Word (.docx) free in your browser. Text PDFs convert instantly; scanned PDFs use built-in English OCR. No upload, no sign-up.
+- [PDF to Text](https://shctools.in/pdf-to-text): Extract text from a PDF free in your browser and download a .txt file. Scanned PDFs are read with built-in English OCR. No upload, no sign-u
+- [OCR PDF](https://shctools.in/ocr-pdf): OCR a scanned PDF free in your browser: convert page images to editable text or Word (.docx) with the Tesseract engine. English, no upload, 
+
+## Image Tools
+
+- [Image Compressor](https://shctools.in/image-compressor): Compress images free online: shrink JPG and PNG file size with a quality slider and optional max width. In your browser — no upload.
+- [Image Resizer](https://shctools.in/image-resizer): Resize an image free online by pixels or percentage, keeping aspect ratio. Download as JPG, PNG, or WebP. In your browser — no upload.
+- [Image Converter](https://shctools.in/image-converter): Convert images between JPG, PNG, and WebP free online with quality control. Runs in your browser — no upload, no sign-up, no watermark.
+- [Crop Image](https://shctools.in/crop-image): Crop an image free online: drag to select the area or type exact pixels. Download JPG or PNG. In your browser — no upload, no sign-up.
+
+## Everyday Tools
+
+- [Everyday Tools](https://shctools.in/everyday-tools): Free everyday tools for any country: percentage, EMI loan, compound interest, tip, discount, age, date, unit, password, QR code, word counte
+- [Percentage Calculator](https://shctools.in/percentage-calculator): Free percentage calculator: find percent of a number, percentage increase or decrease, and percentage difference, with the formula shown for
+- [EMI Loan Calculator](https://shctools.in/emi-loan-calculator): Free EMI calculator for home, car, and personal loans: monthly payment, total interest, and a year-by-year balance summary in USD, CAD, INR,
+- [Compound Interest Calculator](https://shctools.in/compound-interest-calculator): Free compound interest calculator: see how savings grow with monthly deposits and compounding, with a year-by-year table of deposits, intere
+- [Discount Calculator](https://shctools.in/discount-calculator): Free discount calculator: find the sale price after a percentage discount, how much you save, and the original price behind any sale price.
+- [Age Calculator](https://shctools.in/age-calculator): Free age calculator: your exact age in years, months, and days, total days lived, and how many days until your next birthday — for any date.
+- [Date Difference Calculator](https://shctools.in/date-difference-calculator): Free date calculator: days, weeks, and business days between two dates, plus add or subtract days from any date — weekends counted separatel
+- [Unit Converter](https://shctools.in/unit-converter): Free unit converter for length, weight, temperature, volume, and speed — kilometres to miles, kg to pounds, Celsius to Fahrenheit, litres to
+- [Password Generator](https://shctools.in/password-generator): Free strong password generator using your browser's secure random source. Choose length and character types — passwords are never sent or st
+- [QR Code Generator](https://shctools.in/qr-code-generator): Free QR code generator for links, Wi-Fi details, and text. Codes are created in your browser and never uploaded — download as a crisp SVG im
+- [Time Zone Converter](https://shctools.in/time-zone-converter): Free time zone converter with daylight saving handled automatically: convert meeting times between New York, London, Dubai, India, Singapore
+- [All Tools](https://shctools.in/all-tools): Browse all 117 free SHC Tools pages in one directory: paycheck calculators, PDF and image tools, everyday, text and developer tools, laws an
+- [Random Number Generator](https://shctools.in/random-number-generator): Free random number generator: pick one or many numbers between any minimum and maximum, with a unique-numbers option for draws and lotteries
+- [Stopwatch & Countdown Timer](https://shctools.in/stopwatch-timer): Free online stopwatch with lap times and a countdown timer with beep alarm and quick presets. Works in your browser, no app or sign-up neede
+- [Scientific Calculator](https://shctools.in/scientific-calculator): Free scientific calculator with sin, cos, tan, log, ln, sqrt, powers and factorials. Type expressions like 2*(3+4)^2, degrees or radians.
+
+## Text & Developer Tools
+
+- [Word Counter](https://shctools.in/word-counter): Free word counter: count words, characters with and without spaces, sentences, paragraphs, and estimated reading and speaking time as you ty
+- [Case Converter](https://shctools.in/case-converter): Free case converter: change text to UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case and kebab-case instan
+- [Remove Duplicate Lines](https://shctools.in/remove-duplicate-lines): Free duplicate line remover: paste a list and keep only unique lines, with options to ignore case, trim spaces, remove empty lines and sort 
+- [Word Frequency Counter](https://shctools.in/word-frequency-counter): Free word frequency counter: paste text and see the most repeated words ranked with counts and percentages, for essays, SEO and keyword chec
+- [JSON Formatter & Validator](https://shctools.in/json-formatter): Free JSON formatter and validator: paste JSON to check it is valid and pretty-print it with 2-space, 4-space or minified output, privately i
+- [Base64 Encoder / Decoder](https://shctools.in/base64-encoder-decoder): Free Base64 encoder and decoder with full UTF-8 support for Hindi, emoji and accented text. Encode or decode instantly, privately in your br
+- [URL Encoder / Decoder](https://shctools.in/url-encoder-decoder): Free URL encoder and decoder: percent-encode text for links and query strings, or decode %20-style URLs back to readable text, in your brows
+- [Lorem Ipsum Generator](https://shctools.in/lorem-ipsum-generator): Free lorem ipsum generator: create placeholder paragraphs and sentences for designs, mockups and templates, with copy button. No sign-up.
+
+## Generators & Templates
+
+- [PTO Request Email Generator](https://shctools.in/pto-request-email-generator): Generate a polite PTO request email in seconds: add your name, manager, dates and coverage plan, then copy the full email or a short chat ve
+- [Shift Swap Request Generator](https://shctools.in/shift-swap-request-generator): Generate a polite shift swap request message or email: your shift, their shift, optional reason, plus a short chat version. Free, no sign-up
+- [Resignation Letter Generator](https://shctools.in/resignation-letter-generator): Free resignation letter generator: two-weeks' notice, one-week or immediate resignation letter plus a short text version. Copy or print.
+- [Availability Form Generator](https://shctools.in/availability-form-generator): Free availability form generator: enter your hours for each day and copy or print a clear availability form for your manager.
 
 ## Guides
-- [How to Read a W-2 and T4](https://shctools.in/blog/how-to-read-w2-and-t4): Every W-2 and T4 box explained, checks before filing.
-- [How Overtime Pay Is Calculated](https://shctools.in/blog/how-overtime-pay-is-calculated): The federal 40-hour rule, time-and-a-half, and a worked timesheet example.
-- [California Daily Overtime vs Federal Weekly Overtime](https://shctools.in/blog/california-daily-overtime-vs-federal): Why the same week can pay more in California, with side-by-side examples.
-- [Biweekly vs Semi-Monthly Pay: 26 vs 24 Paychecks](https://shctools.in/blog/biweekly-vs-semi-monthly-pay): Why biweekly and semi-monthly paychecks are different sizes.
-- [How to Read a Pay Stub](https://shctools.in/blog/how-to-read-a-pay-stub): Gross pay, FICA, withholding, and deductions explained line by line.
-- [Why Your First Paycheck Is Smaller](https://shctools.in/blog/why-your-first-paycheck-is-smaller): Partial pay periods, withholding, and other first-check surprises.
-- [$15, $20 and $25 an Hour Is How Much a Year?](https://shctools.in/blog/how-much-is-15-20-25-an-hour-a-year): Yearly, monthly, biweekly, and weekly pay tables by hours worked.
 
-- [Texas vs California Take-Home Pay Compared (2027)](https://shctools.in/blog/texas-vs-california-take-home-pay): Same salary in a no-tax state vs California.
-- [Ontario vs Alberta Take-Home Pay Compared (2027)](https://shctools.in/blog/ontario-vs-alberta-take-home-pay): Provincial tax compared side by side.
-- [How Much Is $20 an Hour After Tax in Texas, Florida, and Illinois?](https://shctools.in/blog/how-much-is-20-an-hour-after-tax): Take-home tables by hours worked.
-- [GST vs HST vs PST/QST by Province](https://shctools.in/blog/gst-vs-hst-vs-pst-qst-by-province): Combined sales tax rates with receipt examples.
-- [No State Income Tax States Compared (2027)](https://shctools.in/blog/no-state-income-tax-states-compared): Texas, Florida, and Washington take-home pay compared.
-- [Alberta vs British Columbia Take-Home Pay Compared (2027)](https://shctools.in/blog/alberta-vs-british-columbia-take-home-pay): Provincial tax compared side by side.
+- [How Overtime Pay Is Calculated](https://shctools.in/blog/how-overtime-pay-is-calculated): How overtime pay is calculated under federal rules: time-and-a-half after 40 hours, what counts as hours worked, and a worked timesheet exam
+- [California Daily Overtime vs Federal Weekly Overtime](https://shctools.in/blog/california-daily-overtime-vs-federal): California pays daily overtime after 8 hours and double time after 12, while federal law only counts the week. Side-by-side examples show th
+- [Biweekly vs Semi-Monthly Pay: 26 vs 24 Paychecks](https://shctools.in/blog/biweekly-vs-semi-monthly-pay): Biweekly pay is 26 paychecks a year and semi-monthly is 24. See how paycheck sizes differ and why two months a year have 3 biweekly paycheck
+- [How to Read a Pay Stub](https://shctools.in/blog/how-to-read-a-pay-stub): How to read a pay stub line by line: gross pay, federal and state withholding, Social Security and Medicare (FICA), deductions, and net pay.
+- [Why Your First Paycheck Is Smaller](https://shctools.in/blog/why-your-first-paycheck-is-smaller): Why is your first paycheck smaller than expected? Partial pay periods, withholding, benefit deductions and start-date timing explained with 
+- [$15, $20 and $25 an Hour Is How Much a Year?](https://shctools.in/blog/how-much-is-15-20-25-an-hour-a-year): $15, $20 and $25 an hour is how much a year? Yearly, monthly, biweekly and weekly pay tables for full-time and part-time hours, before tax. 
+- [Texas vs California Take-Home Pay Compared (2027)](https://shctools.in/blog/texas-vs-california-take-home-pay): Same salary in Texas vs California in 2027: Texas has no state income tax, California taxes up to 12.3% plus SDI. Side-by-side table for sin
+- [Ontario vs Alberta Take-Home Pay Compared (2027)](https://shctools.in/blog/ontario-vs-alberta-take-home-pay): Ontario vs Alberta take-home pay in 2027 compared at the same salary: provincial tax, surtax, health premium, CPP and EI, with worked exampl
+- [How Much Is $20 an Hour After Tax in Texas, Florida, and Illinois? (2027)](https://shctools.in/blog/how-much-is-20-an-hour-after-tax): $20 an hour after tax in 2027: take-home pay in Texas and Florida (no state income tax) versus Illinois (flat 4.95%), by hours worked, for a
+- [GST vs HST vs PST/QST by Province (With Receipt Examples)](https://shctools.in/blog/gst-vs-hst-vs-pst-qst-by-province): GST, HST, PST, RST, and QST explained: combined sales tax rate in every province and territory, with $100 receipt examples and how to remove
+- [No State Income Tax States Compared (2027)](https://shctools.in/blog/no-state-income-tax-states-compared): Texas, Florida, and Washington have no state income tax — but Washington premiums change the math. 2027 take-home pay compared at four salar
+- [Alberta vs British Columbia Take-Home Pay Compared (2027)](https://shctools.in/blog/alberta-vs-british-columbia-take-home-pay): Same salary in Alberta vs British Columbia in 2027: provincial tax, basic personal amounts, CPP and EI compared side by side for a single em
+- [No Tax on Tips and Overtime Explained (2025–2028)](https://shctools.in/blog/no-tax-on-tips-and-overtime-explained): How the federal tips deduction (up to $25,000) and overtime premium deduction (up to $12,500) work: eligibility, caps, phase-outs and W-2 co
+- [How to Read a W-2 and T4: Every Box Explained](https://shctools.in/blog/how-to-read-w2-and-t4): How to read a W-2 and a T4 line by line: taxable wages, withholding, Social Security, CPP, EI, tip and overtime codes, and checks before fil
+- [How to Merge PDF Files Free (Without Uploading)](https://shctools.in/blog/how-to-merge-pdf-files): Merge PDF files into one in your browser: step-by-step guide, page order tips, file-size limits and privacy notes. Free, no sign-up, files s
+- [How to Compress a PDF Without Losing Quality](https://shctools.in/blog/how-to-compress-pdf-without-losing-quality): Compress a PDF for email or upload limits while keeping it readable: what compression can and cannot do, target sizes, and a free in-browser
+- [Minimum Wage Increase January 2027: 16 States Raise Pay](https://shctools.in/blog/minimum-wage-increase-january-2027): Sixteen states raised their minimum wage on January 1, 2027, led by Michigan (+$1.27 to $15.00) and Washington ($17.73). Full table and what
+- [Percentage Increase and Decrease Explained (With Examples)](https://shctools.in/blog/percentage-increase-and-decrease-explained): How to calculate percentage increase and decrease step by step: formula, worked examples, common mistakes, and a free percentage calculator with steps.
+- [How to Resize an Image for Online Forms (Photo Size in Pixels & KB)](https://shctools.in/blog/how-to-resize-image-for-online-forms): Resize a photo for online exam and application forms: pixels vs KB explained, common photo and signature sizes, and a free in-browser image resizer.
+- [Age Calculator Guide: Exact Age from Date of Birth & Cut-Off Dates](https://shctools.in/blog/age-calculator-date-of-birth-guide): How exact age is calculated from date of birth: years months days, age on a cut-off date for exams and forms, leap-year birthdays, and a free age calculator.
 
-- [No Tax on Tips and Overtime Explained](https://shctools.in/blog/no-tax-on-tips-and-overtime-explained): Caps, eligibility, phase-outs and W-2 codes TP/TT.
+## Site & Guides
 
-## PDF & Image Tools (free, files stay in browser)
-- [Pdf Tools](https://shctools.in/pdf-tools)
-- [Merge Pdf](https://shctools.in/merge-pdf)
-- [Split Pdf](https://shctools.in/split-pdf)
-- [Extract Pdf Pages](https://shctools.in/extract-pdf-pages)
-- [Rotate Pdf](https://shctools.in/rotate-pdf)
-- [Jpg To Pdf](https://shctools.in/jpg-to-pdf)
-- [Pdf To Jpg](https://shctools.in/pdf-to-jpg)
-- [Compress Pdf](https://shctools.in/compress-pdf)
-- [Add Page Numbers To Pdf](https://shctools.in/add-page-numbers-to-pdf)
-- [Pdf Watermark](https://shctools.in/pdf-watermark)
-- [Image Compressor](https://shctools.in/image-compressor)
-- [Image Resizer](https://shctools.in/image-resizer)
-- [Image Converter](https://shctools.in/image-converter)
-- [Crop Image](https://shctools.in/crop-image)
-
-## Site
-- [Blog & Guides](https://shctools.in/blog)
-- [About](https://shctools.in/about)
-- [How We Calculate](https://shctools.in/how-we-calculate): Methodology, official sources (IRS, CRA, DOL), update schedule, estimate disclaimer.
-- [Contact](https://shctools.in/contact)
-- [Privacy Policy](https://shctools.in/privacy-policy)
-- [Terms of Use](https://shctools.in/terms)
-- [Pdf To Word](https://shctools.in/pdf-to-word)
-- [Pdf To Text](https://shctools.in/pdf-to-text)
-- [Ocr Pdf](https://shctools.in/ocr-pdf)
-
-## New January 1, 2027
-- [All Tools directory](https://shctools.in/all-tools): every tool grouped by category with search filter.
-- https://shctools.in/case-converter
-- https://shctools.in/remove-duplicate-lines
-- https://shctools.in/word-frequency-counter
-- https://shctools.in/json-formatter
-- https://shctools.in/base64-encoder-decoder
-- https://shctools.in/url-encoder-decoder
-- https://shctools.in/lorem-ipsum-generator
-- https://shctools.in/random-number-generator
-- https://shctools.in/stopwatch-timer
-- https://shctools.in/scientific-calculator
-- https://shctools.in/blog/how-to-merge-pdf-files
-- https://shctools.in/blog/how-to-compress-pdf-without-losing-quality
-- https://shctools.in/blog/minimum-wage-increase-january-2027
-- [Percentage Increase and Decrease Explained (With Examples)](https://shctools.in/blog/percentage-increase-and-decrease-explained)
-- [How to Resize an Image for Online Forms (Photo Size in Pixels & KB)](https://shctools.in/blog/how-to-resize-image-for-online-forms)
-- [Age Calculator Guide: Exact Age from Date of Birth & Cut-Off Dates](https://shctools.in/blog/age-calculator-date-of-birth-guide)
+- [Hourly Pay Calculators for US & Canada Workers](https://shctools.in/): 33 free pay calculators, 17 free tools and 14 guides for US & Canada hourly workers: overtime, time cards, 2027 take-home pay, PTO and labor
+- [Pay Guides for Hourly Workers](https://shctools.in/blog): Plain-English guides for hourly and shift workers in the US and Canada: overtime rules, pay stubs, biweekly pay, and hourly-to-yearly conver
+- [About SHC Tools](https://shctools.in/about): About SHC Tools: free hourly pay calculators for workers in the United States and Canada, with show-the-math results and official sources.
+- [Contact Us](https://shctools.in/contact): Contact SHC Tools at support@shctools.in about a calculator error, a correction, or a tool suggestion. Tell us the page and numbers you ente
+- [Privacy Policy](https://shctools.in/privacy-policy): How SHC Tools handles your data: calculator inputs stay in your browser, plus cookies, Google AdSense advertising, analytics and localStorag
+- [Terms of Use](https://shctools.in/terms): Terms of use for SHC Tools calculators and tools: results are estimates for general information only, not tax, legal, payroll or financial a
+- [How We Calculate](https://shctools.in/how-we-calculate): How SHC Tools calculates pay: official IRS, CRA, DOL and state sources, worked examples, update schedule, and why results are estimates, not
