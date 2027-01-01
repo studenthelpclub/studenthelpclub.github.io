@@ -118,3 +118,19 @@
 - [Pdf To Word](https://shctools.in/pdf-to-word)
 - [Pdf To Text](https://shctools.in/pdf-to-text)
 - [Ocr Pdf](https://shctools.in/ocr-pdf)
+
+## New January 1, 2027
+- [All Tools directory](https://shctools.in/all-tools): every tool grouped by category with search filter.
+- https://shctools.in/case-converter
+- https://shctools.in/remove-duplicate-lines
+- https://shctools.in/word-frequency-counter
+- https://shctools.in/json-formatter
+- https://shctools.in/base64-encoder-decoder
+- https://shctools.in/url-encoder-decoder
+- https://shctools.in/lorem-ipsum-generator
+- https://shctools.in/random-number-generator
+- https://shctools.in/stopwatch-timer
+- https://shctools.in/scientific-calculator
+- https://shctools.in/blog/how-to-merge-pdf-files
+- https://shctools.in/blog/how-to-compress-pdf-without-losing-quality
+- https://shctools.in/blog/minimum-wage-increase-january-2027

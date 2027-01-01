@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remove Duplicate Lines Online: Dedupe Lists Free | SHC Tools</title>
+<meta name="description" content="Free duplicate line remover: paste a list and keep only unique lines, with options to ignore case, trim spaces, remove empty lines and sort A–Z.">
+<link rel="canonical" href="https://shctools.in/remove-duplicate-lines">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SHC Tools">
+<meta property="og:title" content="Remove Duplicate Lines Online: Dedupe Lists Free | SHC Tools">
+<meta property="og:description" content="Free duplicate line remover: paste a list and keep only unique lines, with options to ignore case, trim spaces, remove empty lines and sort A–Z.">
+<meta property="og:url" content="https://shctools.in/remove-duplicate-lines">
+<meta property="og:image" content="https://shctools.in/logo.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Remove Duplicate Lines Online: Dedupe Lists Free | SHC Tools">
+<meta name="twitter:description" content="Free duplicate line remover: paste a list and keep only unique lines, with options to ignore case, trim spaces, remove empty lines and sort A–Z.">
+<meta name="twitter:image" content="https://shctools.in/logo.svg">
+<meta name="theme-color" content="#0b3b5e">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="manifest" href="/site.webmanifest">
+<script>(function(){try{var t=localStorage.getItem('shc-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/style.css?v=20270101a">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://shctools.in/"}, {"@type": "ListItem", "position": 2, "name": "All Tools", "item": "https://shctools.in/all-tools"}, {"@type": "ListItem", "position": 3, "name": "Remove Duplicate Lines", "item": "https://shctools.in/remove-duplicate-lines"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Remove Duplicate Lines", "description": "Free duplicate line remover: paste a list and keep only unique lines, with options to ignore case, trim spaces, remove empty lines and sort A\u2013Z.", "url": "https://shctools.in/remove-duplicate-lines", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Organization", "name": "SHC Tools"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does it keep the original order?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, unless you tick Sort A\u2013Z. The first occurrence of each line stays where it was."}}, {"@type": "Question", "name": "Why are two lines that look identical not removed?", "acceptedAnswer": {"@type": "Answer", "text": "Usually hidden spaces. Tick Trim spaces, and Ignore case if capitalisation differs."}}, {"@type": "Question", "name": "Can I clean an email list with it?", "acceptedAnswer": {"@type": "Answer", "text": "Yes \u2014 paste one address per line. Nothing leaves your browser, so the list stays private."}}, {"@type": "Question", "name": "How big a list can it handle?", "acceptedAnswer": {"@type": "Answer", "text": "Up to about 2 MB of text, roughly 100,000 short lines."}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap header-in">
+<a class="brand" href="/" aria-label="SHC Tools home"><img class="logo-img" src="/logo.svg" alt="" width="44" height="44"><span><strong>SHC Tools</strong><small>Shift Hours Calculator</small></span></a>
+<nav aria-label="Main navigation"><a href="/">Home</a><a href="/all-tools">All Tools</a><a href="/pdf-tools">PDF Tools</a><a href="/time-card-calculator">Time Card</a><a href="/overtime-calculator">Overtime</a><a href="/hourly-to-salary-calculator">Hourly/Salary</a><a href="/blog">Blog</a><a href="/about">About</a><a href="/contact">Contact</a></nav><div class="site-search" id="header-search"><span class="search-icon" aria-hidden="true">🔍</span><input type="search" placeholder="Search tools… ( / )" aria-label="Search all tools" role="combobox" aria-expanded="false" aria-controls="header-search-results" autocomplete="off"><div class="search-results" id="header-search-results" role="listbox" hidden></div></div></div></header>
+<main id="main" class="wrap">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span aria-hidden="true">›</span> <a href="/all-tools">All Tools</a> <span aria-hidden="true">›</span> <span aria-current="page">Remove Duplicate Lines</span></nav>
+<section class="hero compact"><h1>Remove Duplicate Lines</h1>
+<div class="answer-box"><p>Paste a list and get back <strong>only the unique lines</strong>, in the original order, with a count of how many duplicates were removed. Options let you ignore capitalisation, trim spaces, drop empty lines and sort A–Z. It runs entirely in your browser, so email lists and data stay private.</p></div>
+<p class="updated">Last updated: January 1, 2027 · By SHC Tools · Free, no sign-up, runs in your browser</p></section>
+<section class="section card"><h2>Remove duplicate lines</h2>
+<label for="dup-input">Your list (one item per line)</label>
+<textarea id="dup-input" rows="7" placeholder="apple&#10;banana&#10;apple">apple
+banana
+apple
+orange
+banana</textarea>
+<div class="check-row">
+<label><input type="checkbox" id="dup-case"> Ignore case (Apple = apple)</label>
+<label><input type="checkbox" id="dup-trim" checked> Trim spaces</label>
+<label><input type="checkbox" id="dup-empty" checked> Remove empty lines</label>
+<label><input type="checkbox" id="dup-sort"> Sort A–Z</label></div>
+<label for="dup-output">Unique lines</label>
+<textarea id="dup-output" rows="7" readonly></textarea>
+<p id="dup-msg" class="muted" role="status"></p>
+<button class="button" id="copy-dup" type="button">Copy result</button></section>
+<section class="section prose"><h2>How to use the remove duplicate lines</h2><p>Paste your list with one item per line. The tool keeps the first copy of every line and removes later repeats, updating as you type. Turn on <strong>Ignore case</strong> when “Apple” and “apple” should count as the same, and <strong>Trim spaces</strong> when lines may have stray spaces at the start or end — the most common reason duplicates survive in spreadsheets.</p><p>It is built for cleaning email lists, keyword lists, product SKUs, log files and copy-pasted columns from Excel or Google Sheets. Because nothing is uploaded, it is safe for customer data.</p>
+<h2>Example</h2><p>Input lines: <code>apple, banana, apple, orange, banana</code> → output: <strong>apple, banana, orange</strong> — 5 lines in, 3 unique kept, 2 duplicates removed.</p>
+<h2>Frequently asked questions</h2><details><summary>Does it keep the original order?</summary><p>Yes, unless you tick Sort A–Z. The first occurrence of each line stays where it was.</p></details><details><summary>Why are two lines that look identical not removed?</summary><p>Usually hidden spaces. Tick Trim spaces, and Ignore case if capitalisation differs.</p></details><details><summary>Can I clean an email list with it?</summary><p>Yes — paste one address per line. Nothing leaves your browser, so the list stays private.</p></details><details><summary>How big a list can it handle?</summary><p>Up to about 2 MB of text, roughly 100,000 short lines.</p></details></section>
+<section class="section"><h2>Related tools</h2><div class="grid"><a class="tool-card" href="/word-frequency-counter"><h3>Word Frequency Counter</h3><span>Open tool →</span></a><a class="tool-card" href="/case-converter"><h3>Case Converter</h3><span>Open tool →</span></a><a class="tool-card" href="/all-tools#text-developer-tools"><h3>All text tools</h3><span>Open tool →</span></a></div></section>
+<section class="section cat-index-link"><p>More in <a href="/all-tools#text-developer-tools">Text &amp; Developer Tools</a> · <a href="/all-tools">Browse all tools →</a></p></section>
+</main>
+<footer class="site-footer"><div class="wrap footer-grid">
+<div><p class="footer-brand">SHC Tools — Shift Hours Calculator</p>
+<p>Free hourly pay calculators for workers in the United States and Canada. Calculations run in your browser; the numbers you enter are not sent to us or stored by this site.</p>
+<p class="muted">Contact: <a href="mailto:support@shctools.in">support@shctools.in</a> · Last updated: December 30, 2026</p></div>
+<nav aria-label="Calculators"><h2>Calculators</h2><ul><li><a href="/time-card-calculator">Time Card Calculator</a></li><li><a href="/overtime-calculator">Overtime Calculator</a></li><li><a href="/california-overtime-calculator">California Overtime Calculator</a></li><li><a href="/hours-worked-calculator">Hours Worked Calculator</a></li><li><a href="/hourly-to-salary-calculator">Hourly to Salary Calculator</a></li><li><a href="/salary-to-hourly-calculator">Salary to Hourly Calculator</a></li><li><a href="/biweekly-paycheck-calculator">Biweekly Paycheck Calculator</a></li><li><a href="/pto-accrual-calculator">PTO Accrual Calculator</a></li><li><a href="/pto-payout-calculator">PTO Payout Calculator</a></li><li><a href="/shift-differential-calculator">Shift Differential Calculator</a></li><li><a href="/raise-calculator">Raise Calculator</a></li><li><a href="/canada-gst-hst-calculator">Canada GST/HST Calculator</a></li><li><a href="/texas-paycheck-calculator">Texas Paycheck Calculator</a></li><li><a href="/florida-paycheck-calculator">Florida Paycheck Calculator</a></li><li><a href="/illinois-paycheck-calculator">Illinois Paycheck Calculator</a></li><li><a href="/ontario-take-home-pay-calculator">Ontario Take-Home Pay Calculator</a></li><li><a href="/washington-paycheck-calculator">Washington Paycheck Calculator</a></li><li><a href="/north-carolina-paycheck-calculator">North Carolina Paycheck Calculator</a></li><li><a href="/georgia-paycheck-calculator">Georgia Paycheck Calculator</a></li><li><a href="/ohio-paycheck-calculator">Ohio Paycheck Calculator</a></li><li><a href="/alberta-take-home-pay-calculator">Alberta Take-Home Pay Calculator</a></li><li><a href="/british-columbia-take-home-pay-calculator">British Columbia Take-Home Pay Calculator</a></li><li><a href="/california-paycheck-calculator">California Paycheck Calculator</a></li><li><a href="/new-york-paycheck-calculator">New York Paycheck Calculator</a></li><li><a href="/no-tax-on-tips-overtime-calculator">No Tax on Tips & Overtime Calculator</a></li><li><a href="/bonus-tax-calculator">Bonus & Commission Tax Calculator</a></li><li><a href="/two-jobs-tax-calculator">Two Jobs Tax Calculator (W-4 Helper)</a></li><li><a href="/quebec-take-home-pay-calculator">Quebec Take-Home Pay Calculator</a></li><li><a href="/pennsylvania-paycheck-calculator">Pennsylvania Paycheck Calculator</a></li><li><a href="/michigan-paycheck-calculator">Michigan Paycheck Calculator</a></li><li><a href="/arizona-paycheck-calculator">Arizona Paycheck Calculator</a></li><li><a href="/canada-stat-holiday-pay-calculator">Canada Stat Holiday Pay Calculator</a></li><li><a href="/canada-ei-calculator">Canada EI Calculator</a></li></ul></nav>
+<nav aria-label="Free tools"><h2>Free Tools</h2><ul><li><a href="/timesheet-generator">Weekly Timesheet Generator</a></li><li><a href="/shift-schedule-maker">Shift Schedule Maker</a></li><li><a href="/paycheck-calendar">Paycheck Calendar</a></li><li><a href="/minimum-wage-by-state">Minimum Wage by State & Province 2027</a></li><li><a href="/work-hours-tracker">Work Hours Tracker</a></li><li><a href="/meal-and-rest-break-laws-by-state">Meal & Rest Break Laws by State</a></li><li><a href="/final-paycheck-laws-by-state">Final Paycheck Laws by State</a></li><li><a href="/overtime-laws-by-state">Overtime Laws by State</a></li><li><a href="/pay-frequency-laws-by-state">Pay Frequency Laws by State</a></li><li><a href="/pto-request-email-generator">PTO Request Email Generator</a></li><li><a href="/shift-swap-request-generator">Shift Swap Request Generator</a></li><li><a href="/tipped-minimum-wage-by-state">Tipped Minimum Wage by State</a></li><li><a href="/paid-sick-leave-by-state">Paid Sick Leave by State</a></li><li><a href="/wage-claim-finder">Wage Claim Finder</a></li><li><a href="/resignation-letter-generator">Resignation Letter Generator</a></li><li><a href="/availability-form-generator">Availability Form Generator</a></li><li><a href="/tax-deadlines-calendar">Tax Deadlines Calendar 2027</a></li></ul></nav>
+<nav aria-label="Site information"><h2>Site</h2><ul>
+<li><a href="/all-tools">All Tools</a></li><li><a href="/blog">Blog &amp; Guides</a></li><li><a href="/everyday-tools">Everyday Tools</a></li><li><a href="/pdf-tools">PDF &amp; Image Tools</a></li><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li>
+<li><a href="/how-we-calculate">How We Calculate</a></li>
+<li><a href="/privacy-policy">Privacy Policy</a></li><li><a href="/terms">Terms of Use</a></li></ul></nav>
+</div><div class="wrap disclaimer"><p><strong>Disclaimer:</strong> Results are estimates for general information only and are not tax, legal, payroll, or financial advice. Overtime, paid time off, payout, and sales-tax rules vary by state, province, employer policy, and collective agreement. Check your pay stub and official sources for your situation.</p></div></footer>
+<script src="/common.js?v=20270101a" defer></script>
+<script src="/theme.js?v=20270101a" defer></script>
+<script src="/search.js?v=20270101a" defer></script>
+</body>
+</html>
