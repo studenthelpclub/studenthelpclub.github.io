@@ -134,3 +134,6 @@
 - https://shctools.in/blog/how-to-merge-pdf-files
 - https://shctools.in/blog/how-to-compress-pdf-without-losing-quality
 - https://shctools.in/blog/minimum-wage-increase-january-2027
+- [Percentage Increase and Decrease Explained (With Examples)](https://shctools.in/blog/percentage-increase-and-decrease-explained)
+- [How to Resize an Image for Online Forms (Photo Size in Pixels & KB)](https://shctools.in/blog/how-to-resize-image-for-online-forms)
+- [Age Calculator Guide: Exact Age from Date of Birth & Cut-Off Dates](https://shctools.in/blog/age-calculator-date-of-birth-guide)

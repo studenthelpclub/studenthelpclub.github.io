@@ -10,7 +10,7 @@
     },
     {
       "source": "/image-resize.html",
-      "destination": "/",
+      "destination": "/image-resizer",
       "permanent": true
     },
     {
@@ -35,102 +35,102 @@
     },
     {
       "source": "/pdf-resizer.html",
-      "destination": "/",
+      "destination": "/compress-pdf",
       "permanent": true
     },
     {
       "source": "/image-background-remover.html",
-      "destination": "/",
+      "destination": "/all-tools",
       "permanent": true
     },
     {
       "source": "/resume-builder.html",
-      "destination": "/",
+      "destination": "/all-tools",
       "permanent": true
     },
     {
       "source": "/image-enhancer.html",
-      "destination": "/",
+      "destination": "/image-compressor",
       "permanent": true
     },
     {
       "source": "/instant-image-enhancer.html",
-      "destination": "/",
+      "destination": "/image-compressor",
       "permanent": true
     },
     {
       "source": "/pdf-color-inverter.html",
-      "destination": "/",
+      "destination": "/pdf-tools",
       "permanent": true
     },
     {
       "source": "/pdf-merge.html",
-      "destination": "/",
+      "destination": "/merge-pdf",
       "permanent": true
     },
     {
       "source": "/pdf-split.html",
-      "destination": "/",
+      "destination": "/split-pdf",
       "permanent": true
     },
     {
       "source": "/pdf-to-image.html",
-      "destination": "/",
+      "destination": "/pdf-to-jpg",
       "permanent": true
     },
     {
       "source": "/image-to-pdf.html",
-      "destination": "/",
+      "destination": "/jpg-to-pdf",
       "permanent": true
     },
     {
       "source": "/photo-signature-joiner.html",
-      "destination": "/",
+      "destination": "/image-resizer",
       "permanent": true
     },
     {
       "source": "/photo-and-signature-joiner.html",
-      "destination": "/",
+      "destination": "/image-resizer",
       "permanent": true
     },
     {
       "source": "/pdf-to-img.html",
-      "destination": "/",
+      "destination": "/pdf-to-jpg",
       "permanent": true
     },
     {
       "source": "/img-to-pdf.html",
-      "destination": "/",
+      "destination": "/jpg-to-pdf",
       "permanent": true
     },
     {
       "source": "/pdf-resize.html",
-      "destination": "/",
+      "destination": "/compress-pdf",
       "permanent": true
     },
     {
       "source": "/pdf-invert.html",
-      "destination": "/",
+      "destination": "/pdf-tools",
       "permanent": true
     },
     {
       "source": "/enhance.html",
-      "destination": "/",
+      "destination": "/image-compressor",
       "permanent": true
     },
     {
       "source": "/image-bg-remover.html",
-      "destination": "/",
+      "destination": "/all-tools",
       "permanent": true
     },
     {
       "source": "/photo-signature-merge.html",
-      "destination": "/",
+      "destination": "/image-resizer",
       "permanent": true
     },
     {
       "source": "/article.html",
-      "destination": "/",
+      "destination": "/blog",
       "permanent": true
     },
     {
@@ -155,7 +155,7 @@
     },
     {
       "source": "/image-resize",
-      "destination": "/",
+      "destination": "/image-resizer",
       "permanent": true
     },
     {
@@ -165,107 +165,172 @@
     },
     {
       "source": "/pdf-resizer",
-      "destination": "/",
+      "destination": "/compress-pdf",
       "permanent": true
     },
     {
       "source": "/image-background-remover",
-      "destination": "/",
+      "destination": "/all-tools",
       "permanent": true
     },
     {
       "source": "/resume-builder",
-      "destination": "/",
+      "destination": "/all-tools",
       "permanent": true
     },
     {
       "source": "/image-enhancer",
-      "destination": "/",
+      "destination": "/image-compressor",
       "permanent": true
     },
     {
       "source": "/instant-image-enhancer",
-      "destination": "/",
+      "destination": "/image-compressor",
       "permanent": true
     },
     {
       "source": "/pdf-color-inverter",
-      "destination": "/",
+      "destination": "/pdf-tools",
       "permanent": true
     },
     {
       "source": "/pdf-merge",
-      "destination": "/",
+      "destination": "/merge-pdf",
       "permanent": true
     },
     {
       "source": "/pdf-split",
-      "destination": "/",
+      "destination": "/split-pdf",
       "permanent": true
     },
     {
       "source": "/pdf-to-image",
-      "destination": "/",
+      "destination": "/pdf-to-jpg",
       "permanent": true
     },
     {
       "source": "/image-to-pdf",
-      "destination": "/",
+      "destination": "/jpg-to-pdf",
       "permanent": true
     },
     {
       "source": "/photo-signature-joiner",
-      "destination": "/",
+      "destination": "/image-resizer",
       "permanent": true
     },
     {
       "source": "/photo-and-signature-joiner",
-      "destination": "/",
+      "destination": "/image-resizer",
       "permanent": true
     },
     {
       "source": "/pdf-to-img",
-      "destination": "/",
+      "destination": "/pdf-to-jpg",
       "permanent": true
     },
     {
       "source": "/img-to-pdf",
-      "destination": "/",
+      "destination": "/jpg-to-pdf",
       "permanent": true
     },
     {
       "source": "/pdf-resize",
-      "destination": "/",
+      "destination": "/compress-pdf",
       "permanent": true
     },
     {
       "source": "/pdf-invert",
-      "destination": "/",
+      "destination": "/pdf-tools",
       "permanent": true
     },
     {
       "source": "/enhance",
-      "destination": "/",
+      "destination": "/image-compressor",
       "permanent": true
     },
     {
       "source": "/image-bg-remover",
-      "destination": "/",
+      "destination": "/all-tools",
       "permanent": true
     },
     {
       "source": "/photo-signature-merge",
-      "destination": "/",
+      "destination": "/image-resizer",
       "permanent": true
     },
     {
       "source": "/article",
-      "destination": "/",
+      "destination": "/blog",
       "permanent": true
     },
     {
       "source": "/disclaimer",
       "destination": "/terms",
+      "permanent": true
+    },
+    {
+      "source": "/tools",
+      "destination": "/all-tools",
+      "permanent": true
+    },
+    {
+      "source": "/tools.html",
+      "destination": "/all-tools",
+      "permanent": true
+    },
+    {
+      "source": "/bmi-calculator",
+      "destination": "/all-tools",
+      "permanent": true
+    },
+    {
+      "source": "/bmi-calculator.html",
+      "destination": "/all-tools",
+      "permanent": true
+    },
+    {
+      "source": "/ssc-photo-signature-resizer",
+      "destination": "/image-resizer",
+      "permanent": true
+    },
+    {
+      "source": "/upsc-photo-resizer",
+      "destination": "/image-resizer",
+      "permanent": true
+    },
+    {
+      "source": "/compress",
+      "destination": "/image-compressor",
+      "permanent": true
+    },
+    {
+      "source": "/resize",
+      "destination": "/image-resizer",
+      "permanent": true
+    },
+    {
+      "source": "/calculator",
+      "destination": "/all-tools",
+      "permanent": true
+    },
+    {
+      "source": "/ai-tools",
+      "destination": "/all-tools",
+      "permanent": true
+    },
+    {
+      "source": "/bgremover",
+      "destination": "/all-tools",
+      "permanent": true
+    },
+    {
+      "source": "/privacy_policy",
+      "destination": "/privacy-policy",
+      "permanent": true
+    },
+    {
+      "source": "/privacy_policy.html",
+      "destination": "/privacy-policy",
       "permanent": true
     }
   ],
