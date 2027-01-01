@@ -579,7 +579,21 @@ function cleanLineText(t){
    especially) — dropping them merges words, so they are kept. When a PDF
    has no space items, a horizontal gap wider than ~0.12em is a space
    (a real space is ~0.19-0.25em; letter-to-letter gaps are ~0). */
-function itemsToLines(items,fontNames){
+/* Letter-spaced (tracked) text: pdf.js returns each word as one item of
+   single characters separated by spaces ("S o l v e d", "( S H C )"),
+   while the real word spaces arrive as separate wide space items.
+   Collapsing such an item restores the word without touching real
+   spaces. All-digit sequences ("1 2 3") are left alone. */
+function collapseLetterSpaced(text){
+  var lead=(text.match(/^\s+/)||[""])[0],trail=(text.match(/\s+$/)||[""])[0];
+  var t=text.trim();
+  if(!/^[^ ](?: [^ ]){2,}$/.test(t))return text;
+  var toks=t.split(" ");
+  if(toks.length>16)return text;
+  if(toks.every(function(tok){return/^\d$/.test(tok);}))return text;
+  return lead+toks.join("")+trail;
+}
+function itemsToLines(items,fontNames,pageDims){
   fontNames=fontNames||{};
   var parts=[];
   (items||[]).forEach(function(it){
@@ -587,7 +601,7 @@ function itemsToLines(items,fontNames){
     var t=it.transform||[1,0,0,1,0,0];
     var size=Math.sqrt(t[2]*t[2]+t[3]*t[3])||it.height||10;
     var fname=fontNames[it.fontName]||it.fontName||"";
-    parts.push({x:t[4],y:t[5],w:it.width||0,size:size,text:it.str,
+    parts.push({x:t[4],y:t[5],w:it.width||0,size:size,text:collapseLetterSpaced(it.str),
       bold:isBoldFont(fname),italic:isItalicFont(fname),family:mapFontFamily(fname),eol:!!it.hasEOL});
   });
   parts.sort(function(a,b){return (b.y-a.y)||(a.x-b.x);});
@@ -603,9 +617,34 @@ function itemsToLines(items,fontNames){
     if(p.size>best.size&&p.text.trim())best.size=p.size;
   });
   lines.sort(function(a,b){return b.y-a.y;});
-  var out=[];
-  lines.forEach(function(l){
-    l.parts.sort(function(a,b){return a.x-b.x;});
+  /* Build one segment (a run of parts with no large horizontal gap).
+     A gap wider than ~2.4em is not a word space — it separates the
+     left/center/right segments of a header/footer line (or columns),
+     so segments are kept apart with their own geometry instead of
+     being merged into one line of text. */
+  function buildSegment(segParts){
+    /* Single-character parts in a row (some generators emit tracked
+       text glyph by glyph): join where the gap is letter-spacing
+       sized, keep a space where it is word sized. The median gap of
+       the run sets the scale, so a wider gap marks the word break. */
+    var runStart=-1;
+    function markRun(a,b){
+      if(b-a<3)return;
+      var gaps=[];
+      for(var gi=a+1;gi<b;gi++)gaps.push(segParts[gi].x-(segParts[gi-1].x+segParts[gi-1].w));
+      gaps.sort(function(x,y){return x-y;});
+      var med=gaps[Math.floor(gaps.length/2)]||0;
+      for(var mi=a+1;mi<b;mi++){
+        var g=segParts[mi].x-(segParts[mi-1].x+segParts[mi-1].w);
+        if(g<=Math.max(segParts[mi].size*0.35,med*1.6))segParts[mi].joinPrev=true;
+      }
+    }
+    segParts.forEach(function(p,i){
+      var single=p.text.trim().length===1;
+      if(single&&runStart<0)runStart=i;
+      if(!single&&runStart>=0){markRun(runStart,i);runStart=-1;}
+    });
+    if(runStart>=0)markRun(runStart,segParts.length);
     var runs=[],prev=null,chars=0,boldChars=0,sizeChars=0,x0=null,xEnd=0,famChars={};
     function pushRun(text,bold,italic,family){
       if(!text)return;
@@ -613,15 +652,12 @@ function itemsToLines(items,fontNames){
       if(last&&last.bold===bold&&last.italic===italic&&last.family===family)last.text+=text;
       else runs.push({text:text,bold:bold,italic:italic,family:family});
     }
-    l.parts.forEach(function(p){
+    segParts.forEach(function(p){
       var isSpace=!p.text.trim();
-      if(prev&&!isSpace&&prev.text.trim()){
+      if(prev&&!isSpace&&prev.text.trim()&&!p.joinPrev){
         var gap=p.x-(prev.x+prev.w);
         var prevEndsSpace=/\s$/.test(prev.text),startsSpace=/^\s/.test(p.text);
-        if(!prevEndsSpace&&!startsSpace){
-          if(gap>p.size*2.4)pushRun("   ",false,false);
-          else if(gap>p.size*0.12)pushRun(" ",false,false);
-        }
+        if(!prevEndsSpace&&!startsSpace&&gap>p.size*0.12)pushRun(" ",false,false);
       }
       pushRun(p.text,p.bold,p.italic,p.family);
       if(!isSpace){
@@ -637,9 +673,9 @@ function itemsToLines(items,fontNames){
     var domFamily="Calibri",domBest=0;
     Object.keys(famChars).forEach(function(k){if(famChars[k]>domBest){domBest=famChars[k];domFamily=k;}});
     var text=cleanLineText(runs.map(function(r){return r.text;}).join(""));
-    if(!text)return;
-    /* Re-clean runs; if they no longer add up to the line text, fall back
-       to one run carrying the line's majority style. */
+    if(!text)return null;
+    /* Re-clean runs; if they no longer add up to the segment text, fall
+       back to one run carrying the majority style. */
     var cleaned=runs.map(function(r){return{text:r.text.replace(/\s+/g," ")
         .replace(/\s+([,.;:!?%])/g,"$1").replace(/\s+([)\]}])/g,"$1")
         .replace(/([(\[{])\s+/g,"$1"),bold:r.bold,italic:r.italic,family:r.family};})
@@ -658,8 +694,50 @@ function itemsToLines(items,fontNames){
     }
     if(cleanLineText(cleaned.map(function(r){return r.text;}).join(""))!==text)
       cleaned=[{text:text,bold:chars>0&&boldChars/chars>0.6,italic:false,family:domFamily}];
-    out.push({y:l.y,x0:x0===null?0:x0,xEnd:xEnd,
-      size:chars?sizeChars/chars:l.size,text:text,runs:cleaned,family:domFamily,
+    return{x0:x0===null?0:x0,xEnd:xEnd,size:chars?sizeChars/chars:11,
+      text:text,runs:cleaned,family:domFamily,chars:chars,
+      boldRatio:chars?boldChars/chars:0};
+  }
+  var out=[];
+  lines.forEach(function(l){
+    l.parts.sort(function(a,b){return a.x-b.x;});
+    /* Margin-zone lines with a tab-sized gap are tabbed header/footer
+       layouts; there a much smaller gap can still separate segments
+       (a wide letter-spaced centre segment can end only ~0.7em before
+       the right segment starts). Same-alignment pieces are merged
+       back together when the header/footer is assembled. */
+    var inMarginZone=pageDims&&(l.y>pageDims.h*0.9||l.y<pageDims.h*0.09);
+    var hasTabGap=false,scanPrev=null;
+    l.parts.forEach(function(p){
+      if(p.text.trim()&&scanPrev&&
+         p.x-(scanPrev.x+scanPrev.w)>Math.max(p.size,scanPrev.size)*2.4)hasTabGap=true;
+      if(p.text.trim())scanPrev=p;
+    });
+    var segGapEm=inMarginZone&&hasTabGap?0.6:2.4;
+    var groups=[[]],lastNonSpace=null;
+    l.parts.forEach(function(p){
+      if(p.text.trim()&&lastNonSpace){
+        var gap=p.x-(lastNonSpace.x+lastNonSpace.w);
+        if(gap>Math.max(p.size,lastNonSpace.size)*segGapEm)groups.push([]);
+      }
+      groups[groups.length-1].push(p);
+      if(p.text.trim())lastNonSpace=p;
+    });
+    var segments=groups.map(buildSegment).filter(function(s){return s;});
+    if(!segments.length)return;
+    var chars=0,boldChars=0,sizeChars=0,famChars={},runs=[];
+    segments.forEach(function(s,i){
+      if(i)runs.push({text:" ",bold:false,italic:false});
+      s.runs.forEach(function(r){runs.push(r);});
+      chars+=s.chars;boldChars+=s.boldRatio*s.chars;sizeChars+=s.size*s.chars;
+      famChars[s.family]=(famChars[s.family]||0)+s.chars;
+    });
+    var domFamily="Calibri",domBest=0;
+    Object.keys(famChars).forEach(function(k){if(famChars[k]>domBest){domBest=famChars[k];domFamily=k;}});
+    out.push({y:l.y,x0:segments[0].x0,xEnd:segments[segments.length-1].xEnd,
+      size:chars?sizeChars/chars:l.size,
+      text:segments.map(function(s){return s.text;}).join(" "),
+      runs:runs,family:domFamily,segments:segments,
       boldRatio:chars?boldChars/chars:0});
   });
   return out;
@@ -886,7 +964,7 @@ async function extractTextPages(bytes,onPage){
         }
       });
     }catch(e){/* font detection is best-effort */}
-    var lines=itemsToLines(tc.items,fontNames);
+    var lines=itemsToLines(tc.items,fontNames,{w:vp.width,h:vp.height});
     lines.forEach(function(l){
       var k=Math.round(l.size*2)/2;
       sizeChars[k]=(sizeChars[k]||0)+l.text.length;
@@ -967,33 +1045,78 @@ async function extractTextPages(bytes,onPage){
   /* Repeated headers/footers: same line (digits normalised) in the
      top/bottom margin zone on at least half the pages. They move into
      real Word header/footer parts instead of the body. */
+  /* Repetition is counted per segment, not per whole line: a footer
+     like "Page | 1   Solved by: …   Website: …" is three segments
+     whose page-number segment changes every page, so the whole line
+     never repeats verbatim — its segments (digits normalised) do. */
   var counts={},removed=0;
   function norm(t){return t.toLowerCase().replace(/\d+/g,"#").replace(/\s+/g," ").trim();}
   function inMargin(l,h){return l.y>h*0.9||l.y<h*0.09;}
+  function lineSegments(l){return l.segments&&l.segments.length?l.segments:
+    [{text:l.text,x0:l.x0,xEnd:l.xEnd,size:l.size,family:l.family,boldRatio:l.boldRatio,runs:l.runs}];}
   pageLines.forEach(function(lines,pi){
     var seen={};
     lines.forEach(function(l){
-      if(inMargin(l,dims[pi].h)){var n=norm(l.text);if(!seen[n]){seen[n]=1;counts[n]=(counts[n]||0)+1;}}
+      if(!inMargin(l,dims[pi].h))return;
+      lineSegments(l).forEach(function(s){
+        var n=norm(s.text);if(!seen[n]){seen[n]=1;counts[n]=(counts[n]||0)+1;}
+      });
     });
   });
   var threshold=pageLines.length>=3?Math.ceil(pageLines.length*0.5):
                 pageLines.length===2?2:Infinity;
-  var headerLines={},footerLines={};
-  pageLines.forEach(function(lines,pi){
-    lines.forEach(function(l){
-      if(!inMargin(l,dims[pi].h)||counts[norm(l.text)]<threshold)return;
-      var zone=l.y>dims[pi].h*0.9?headerLines:footerLines,n=norm(l.text);
-      if(!zone[n]){
-        var cx=(l.x0+l.xEnd)/2,pw=dims[pi].w;
-        zone[n]={text:l.text,size:l.size,family:l.family,
-          bold:l.boldRatio>0.6,y:l.y,
-          align:Math.abs(cx-pw/2)<pw*0.14?"center":(cx>pw*0.72?"right":"left")};
-      }
+  function isRepeatedSeg(s){
+    if(counts[norm(s.text)]<threshold)return false;
+    /* A large numbered line in the top zone is a repeated page heading
+       ("Assignment answer page 1/2/3"), not a header. */
+    if(s.size>bodySize*1.15&&/\d/.test(s.text)&&!/^\s*page\s*[|:.\-]?\s*\d{1,4}\s*$/i.test(s.text))return false;
+    return true;
+  }
+  function segAlign(s,pw,segCount){
+    var cx=(s.x0+s.xEnd)/2;
+    if(segCount<=1)
+      return Math.abs(cx-pw/2)<pw*0.14?"center":(cx>pw*0.72?"right":"left");
+    if(s.x0<pw*0.18&&cx<pw*0.42)return"left";
+    if(s.xEnd>pw*0.82&&cx>pw*0.58)return"right";
+    return cx<pw*0.36?"left":(cx>pw*0.64?"right":"center");
+  }
+  /* Representative header/footer lines: margin lines carrying repeated
+     segments, clustered by y (one entry per visual line, the version
+     with the most repeated segments wins), top line first. */
+  function zoneLines(top){
+    var entries=[];
+    pageLines.forEach(function(lines,pi){
+      lines.forEach(function(l){
+        if(!inMargin(l,dims[pi].h))return;
+        if(top!==(l.y>dims[pi].h*0.9))return;
+        var segs=lineSegments(l).filter(isRepeatedSeg);
+        if(!segs.length)return;
+        entries.push({y:l.y,pageW:dims[pi].w,segs:segs});
+      });
     });
-  });
-  function zoneList(zone,topFirst){
-    return Object.keys(zone).map(function(k){return zone[k];})
-      .sort(function(a,b){return topFirst?b.y-a.y:a.y-b.y;}).slice(0,3);
+    entries.sort(function(a,b){return b.y-a.y;});
+    var clusters=[];
+    entries.forEach(function(e){
+      var c=null;
+      for(var i=0;i<clusters.length;i++)
+        if(Math.abs(clusters[i].y-e.y)<=8){c=clusters[i];break;}
+      if(!c){c={y:e.y,best:e};clusters.push(c);}
+      else if(e.segs.length>c.best.segs.length)c.best=e;
+    });
+    return clusters.slice(0,4).map(function(c){
+      var e=c.best;
+      var mapped=e.segs.map(function(s){
+        return{text:s.text,size:s.size,family:s.family,
+          bold:s.boldRatio>0.6,align:segAlign(s,e.pageW,e.segs.length)};
+      });
+      var merged=[];
+      mapped.forEach(function(s){
+        var last=merged[merged.length-1];
+        if(last&&last.align===s.align)last.text+=" "+s.text;
+        else merged.push(s);
+      });
+      return{y:e.y,segments:merged};
+    });
   }
   /* Page setup + margins from the dominant page size and text bounds. */
   var pageW=dims[0]?dims[0].w:595,pageH=dims[0]?dims[0].h:842;
@@ -1013,11 +1136,25 @@ async function extractTextPages(bytes,onPage){
     return Math.min(hi,Math.max(lo,percentile(arr,0.5)));
   }
   var pages=pageLines.map(function(lines,pi){
-    var kept=lines.filter(function(l){
-      if(!inMargin(l,dims[pi].h))return true;
-      if(counts[norm(l.text)]>=threshold){removed++;return false;}
-      if(/^(page\s*)?\d{1,4}$/i.test(l.text)){removed++;return false;}
-      return true;
+    var kept=[];
+    lines.forEach(function(l){
+      if(!inMargin(l,dims[pi].h)){kept.push(l);return;}
+      /* Drop repeated header/footer segments (and bare page numbers)
+         from the body; keep any non-repeated segment of the line. */
+      var segs=lineSegments(l).filter(function(s){
+        if(isRepeatedSeg(s)||/^(page\s*)?\d{1,4}$/i.test(s.text)){removed++;return false;}
+        return true;
+      });
+      if(!segs.length)return;
+      if(segs.length===lineSegments(l).length){kept.push(l);return;}
+      var runs=[];
+      segs.forEach(function(s,i){
+        if(i)runs.push({text:" ",bold:false,italic:false});
+        (s.runs||[{text:s.text,bold:false,italic:false}]).forEach(function(r){runs.push(r);});
+      });
+      kept.push({y:l.y,x0:segs[0].x0,xEnd:segs[segs.length-1].xEnd,size:l.size,
+        text:segs.map(function(s){return s.text;}).join(" "),runs:runs,
+        family:l.family,segments:segs,boldRatio:l.boldRatio});
     });
     var blocks=linesToBlocks(kept,dims[pi].w,bodySize);
     /* Splice images in at their vertical position on the page. */
@@ -1045,7 +1182,7 @@ async function extractTextPages(bytes,onPage){
     pageW:pageW,pageH:pageH,
     margins:{left:medianClamp(lefts,72,36,90),right:medianClamp(rights,72,36,90),
       top:medianClamp(tops,48,36,54),bottom:medianClamp(bottoms,42,30,48)},
-    header:zoneList(headerLines,true),footer:zoneList(footerLines,false),
+    header:zoneLines(true),footer:zoneLines(false),
     heading1Size:medianOr(hSizes[1],bodySize*1.5),
     heading2Size:medianOr(hSizes[2],bodySize*1.25)
   };
@@ -1095,30 +1232,62 @@ function docxRunXml(r,meta,blockSize){
   return "<w:r>"+rPr+'<w:t xml:space="preserve">'+xmlEsc(r.text)+"</w:t></w:r>";
 }
 function headerFooterXml(kind,lines,meta){
-  var body=lines.map(function(l){
-    var runs="";
-    /* "Page | 3" / "Page 3" / bare number -> real PAGE field. */
-    var m=l.text.match(/^(.*?)(?:\bpage\s*[|:.\-]?\s*)?(\d{1,4})\s*$/i);
-    var rPr='<w:rPr><w:rFonts w:ascii="'+xmlEsc(l.family||meta.bodyFamily)+
-      '" w:hAnsi="'+xmlEsc(l.family||meta.bodyFamily)+'"/>'+
-      (l.bold?"<w:b/>":"")+'<w:sz w:val="'+Math.round((l.size||meta.bodySize)*2)+'"/></w:rPr>';
+  var textWidthPt=Math.max(200,(meta.pageW||595)-
+    ((meta.margins&&meta.margins.left)||72)-((meta.margins&&meta.margins.right)||72));
+  function segRuns(seg){
+    var text=seg.text||"";
+    var rPr='<w:rPr><w:rFonts w:ascii="'+xmlEsc(seg.family||meta.bodyFamily)+
+      '" w:hAnsi="'+xmlEsc(seg.family||meta.bodyFamily)+'"/>'+
+      (seg.bold?"<w:b/>":"")+'<w:sz w:val="'+Math.round((seg.size||meta.bodySize)*2)+'"/></w:rPr>';
     function run(t){return t?"<w:r>"+rPr+'<w:t xml:space="preserve">'+xmlEsc(t)+"</w:t></w:r>":"";}
-    if(m&&(/page/i.test(l.text)||/^\d{1,4}$/.test(l.text.trim()))){
-      var prefix=l.text.slice(0,l.text.length-m[2].length);
-      runs=run(prefix)+
-        "<w:r>"+rPr+'<w:fldChar w:fldCharType="begin"/></w:r>'+
-        "<w:r>"+rPr+'<w:instrText xml:space="preserve"> PAGE </w:instrText></w:r>'+
-        "<w:r>"+rPr+'<w:fldChar w:fldCharType="separate"/></w:r>'+
-        run(m[2])+
-        "<w:r>"+rPr+'<w:fldChar w:fldCharType="end"/></w:r>';
-    }else runs=run(l.text);
-    return '<w:p><w:pPr><w:jc w:val="'+(l.align||"center")+
-      '"/><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>'+runs+"</w:p>";
+    /* Real PAGE field wherever the number sits: "Page | 3", "Page 3 of 9",
+       "3" alone, or a number followed by more footer text. Only the
+       digits are replaced; surrounding text is kept as-is. */
+    var m=text.match(/\bpage\s*[|:.\-]?\s*(\d{1,4})\b/i)||
+          text.match(/^\s*(\d{1,4})\s*$/);
+    if(!m)return run(text);
+    var digitAt=m.index+m[0].lastIndexOf(m[1]);
+    return run(text.slice(0,digitAt))+
+      "<w:r>"+rPr+'<w:fldChar w:fldCharType="begin"/></w:r>'+
+      "<w:r>"+rPr+'<w:instrText xml:space="preserve"> PAGE </w:instrText></w:r>'+
+      "<w:r>"+rPr+'<w:fldChar w:fldCharType="separate"/></w:r>'+
+      run(m[1])+
+      "<w:r>"+rPr+'<w:fldChar w:fldCharType="end"/></w:r>'+
+      run(text.slice(digitAt+m[1].length));
+  }
+  var body=lines.map(function(l){
+    /* Accept both the segment shape and the old flat line shape. */
+    var segs=l.segments&&l.segments.length?l.segments:
+      [{text:l.text,size:l.size,family:l.family,bold:l.bold,align:l.align||"center"}];
+    var spacing='<w:spacing w:after="0" w:line="240" w:lineRule="auto"/>';
+    if(segs.length<=1){
+      return '<w:p><w:pPr>'+spacing+'<w:jc w:val="'+(segs[0].align||"center")+
+        '"/></w:pPr>'+segRuns(segs[0])+"</w:p>";
+    }
+    /* Left/center/right segments on one line via tab stops, the way
+       Word itself lays out such footers — not one merged line. */
+    var rank={left:0,center:1,right:2};
+    var ordered=segs.slice().sort(function(a,b){
+      return (rank[a.align||"left"]-rank[b.align||"left"]);
+    });
+    var runs="",pos=0;
+    ordered.forEach(function(seg){
+      var r=rank[seg.align||"left"];
+      if(runs&&pos===r)runs+="<w:r><w:t xml:space=\"preserve\"> </w:t></w:r>";
+      while(pos<r){runs+="<w:r><w:tab/></w:r>";pos++;}
+      runs+=segRuns(seg);
+      if(pos===r&&r<2)pos=r; /* next segment tabs from here */
+    });
+    return '<w:p><w:pPr><w:tabs>'+
+      '<w:tab w:val="center" w:pos="'+Math.round(textWidthPt*10)+'"/>'+
+      '<w:tab w:val="right" w:pos="'+Math.round(textWidthPt*20)+'"/>'+
+      "</w:tabs>"+spacing+'<w:jc w:val="left"/></w:pPr>'+runs+"</w:p>";
   }).join("");
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
     "<w:"+kind+' xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+
     (body||"<w:p/>")+"</w:"+kind+">";
 }
+
 function makeDocx(pages,metaIn){
   var enc=new TextEncoder();
   var meta=metaIn||pages.meta||{};
