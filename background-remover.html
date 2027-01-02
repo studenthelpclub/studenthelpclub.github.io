@@ -20,7 +20,7 @@
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
 <link rel="manifest" href="/site.webmanifest">
 <script>(function(){try{var t=localStorage.getItem('shc-theme');if(t!=='dark'&&t!=='light'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-<link rel="stylesheet" href="/style.css?v=20270102a">
+<link rel="stylesheet" href="/style.css?v=20270102b">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://shctools.in/"}, {"@type": "ListItem", "position": 2, "name": "India Exam & Photo Tools", "item": "https://shctools.in/india-exam-tools"}, {"@type": "ListItem", "position": 3, "name": "Background Remover", "item": "https://shctools.in/background-remover"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Background Remover", "description": "Remove image background free online with AI and download a transparent PNG. Works for people, products and passport photos.", "url": "https://shctools.in/background-remover", "author": {"@type": "Organization", "name": "SHC Tools"}, "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why does the first run take so long?", "acceptedAnswer": {"@type": "Answer", "text": "The AI server sleeps when unused and needs 1\u20132 minutes to wake and load the model. Later runs are much faster."}}, {"@type": "Question", "name": "What format do I get?", "acceptedAnswer": {"@type": "Answer", "text": "A PNG with a transparent background, at the same dimensions as your upload."}}, {"@type": "Question", "name": "Is my image uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "Yes \u2014 for this tool only, the image goes to our Hugging Face AI server for processing. All other SHC image tools work fully on your device."}}, {"@type": "Question", "name": "Can I use the result for SSC/UPSC forms?", "acceptedAnswer": {"@type": "Answer", "text": "Only if your notice allows an uploaded, edited photo. SSC and RRB capture the photo live, and UPSC matches your upload with a live photo, so follow the notice strictly."}}]}</script>
@@ -38,6 +38,7 @@
 <section class="calculator" data-india-tool="bg">
 <div class="calc-form"><h2>Remove background</h2>
 <div class="field"><label for="in-file">Choose an image (max 25 MB)</label><input class="in-file" id="in-file" type="file" accept="image/*,.heic,.heif,.tif,.tiff,.svg,.avif,.bmp,.gif,.webp"></div>
+<div class="field"><label for="in-edge">Edge cleanup (hair fringe)</label><select class="in-edge" id="in-edge"><option value="light">Light — keep maximum hair detail</option><option value="standard" selected>Standard — recommended</option><option value="strong">Strong — remove stubborn halo</option></select></div>
 <p><button type="button" class="button in-run">Remove background with AI</button></p>
 <p class="muted">Note: unlike our other tools, this one sends your image to our AI server (Hugging Face) for processing, because AI background removal needs a server model. Do not use it for documents you consider private.</p></div>
 <div class="result" aria-live="polite"><h2>Result</h2><div class="result-body"><p>Choose a file to begin. Transparent PNG preview will appear here.</p></div></div>
@@ -46,6 +47,7 @@
 <h2>Tips for a clean cut-out</h2><ul>
 <li>Good light and a background that contrasts with the subject (dark hair on a light wall, light clothes on a darker background) give the cleanest edges.</li>
 <li>Avoid motion blur; sharp edges cut better than soft ones.</li>
+<li>Hair edges get an automatic cleanup pass (fringe removal and colour decontamination) in your browser after the AI cut-out. If a light halo remains around the hair, try <strong>Strong</strong>; if fine hair strands disappear, try <strong>Light</strong>. Very fine flyaway hair can still be imperfect — that is a limit of the AI model itself.</li>
 <li>For passport-style photos, remove the background here, then place the PNG on white and size it with the <a href="/photo-signature-resizer">exam photo resizer</a>. Check your notice first — many exams now capture the photo live and forbid edited uploads.</li>
 <li>Very large images are slower; resizing to about 1500 px wide first keeps quality and speeds the server.</li></ul>
 <h2>Privacy, honestly</h2><p>Most SHC Tools never upload your files. This tool is the exception: the image is sent to our Hugging Face AI server to run the removal model and the result is returned to your browser. We do not store it on this website. Still, avoid sending Aadhaar, PAN, bank documents or other sensitive images to any online AI tool, including this one.</p>
@@ -66,7 +68,7 @@
 <nav aria-label="Tool categories"><h2>Categories</h2><ul><li><a href="/all-tools">All Tools (129)</a></li><li><a href="/pdf-tools">PDF &amp; Image Tools</a></li><li><a href="/everyday-tools">Everyday Tools</a></li><li><a href="/india-exam-tools">India Exam &amp; Photo Tools</a></li><li><a href="/blog">Blog &amp; Guides</a></li></ul></nav>
 <nav aria-label="Site"><h2>Site</h2><ul><li><a href="/about">About</a></li><li><a href="/contact">Contact</a></li><li><a href="/privacy-policy">Privacy Policy</a></li><li><a href="/terms">Terms of Use</a></li><li><a href="/how-we-calculate">How We Calculate</a></li></ul></nav>
 </div><div class="wrap disclaimer"><p><strong>Disclaimer:</strong> Results are estimates for general information only and are not tax, legal, payroll, or financial advice. Overtime, paid time off, payout, and sales-tax rules vary by state, province, employer policy, and collective agreement. Check your pay stub and official sources for your situation.</p></div></footer>
-<script src="/india.js?v=20270102a" defer></script><script src="/theme.js?v=20270101a" defer></script>
+<script src="/india.js?v=20270102b" defer></script><script src="/theme.js?v=20270101a" defer></script>
 <script src="/search.js?v=20270101d" defer></script>
 </body>
 </html>

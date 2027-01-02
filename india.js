@@ -212,6 +212,86 @@ function initEnhancer(root){
 }
 
 /* ---------- Background remover: owner's Hugging Face Space + plain fallback ---------- */
+/* Alpha-matting refinement of the AI cut-out: the model often leaves a 1px
+   background fringe/halo around hair. Erode the alpha edge slightly, feather
+   it, apply a soft alpha curve, and decontaminate edge colours against the
+   background colour sampled from the original photo. Pure pixel math so it
+   can be unit-tested in Node. rgba = cut-out pixels, orig = original photo
+   pixels (same size, may be null), strength = light|standard|strong. */
+function refineCutout(rgba,w,h,orig,strength){
+  var P={light:{erode:0,curve:0.08,decon:0.7},standard:{erode:1,curve:0.10,decon:0.85},strong:{erode:1,curve:0.18,decon:1}}[strength]||{erode:1,curve:0.10,decon:0.85};
+  var n=w*h,a0=new Float32Array(n),i,x,y;
+  for(i=0;i<n;i++)a0[i]=rgba[i*4+3]/255;
+  /* estimate background colour from original pixels the model called transparent */
+  var bg=null;
+  if(orig){
+    var sr=0,sg=0,sb=0,cnt=0;
+    for(i=0;i<n;i++){if(a0[i]<0.05){sr+=orig[i*4];sg+=orig[i*4+1];sb+=orig[i*4+2];cnt++;}}
+    if(cnt>20)bg=[sr/cnt,sg/cnt,sb/cnt];
+  }
+  /* erode: alpha becomes the min of its neighbourhood (kills the fringe ring) */
+  var ae=a0;
+  if(P.erode>0){
+    ae=new Float32Array(n);
+    for(y=0;y<h;y++)for(x=0;x<w;x++){
+      var m=1;
+      for(var dy=-P.erode;dy<=P.erode;dy++)for(var dx=-P.erode;dx<=P.erode;dx++){
+        var xx=Math.min(w-1,Math.max(0,x+dx)),yy=Math.min(h-1,Math.max(0,y+dy));
+        var v=a0[yy*w+xx];if(v<m)m=v;
+      }
+      ae[y*w+x]=m;
+    }
+    /* keep strong interior alpha (solid hair strands) from being eaten:
+       blend eroded edge with original where original was nearly opaque */
+    for(i=0;i<n;i++){if(a0[i]>0.92)ae[i]=Math.max(ae[i],a0[i]-0.25);}
+  }
+  /* feather: 3x3 box blur mixed back 50% so the edge is not crunchy */
+  var af=new Float32Array(n);
+  for(y=0;y<h;y++)for(x=0;x<w;x++){
+    var sum=0,c=0;
+    for(var dy2=-1;dy2<=1;dy2++)for(var dx2=-1;dx2<=1;dx2++){
+      var xx2=x+dx2,yy2=y+dy2;
+      if(xx2<0||yy2<0||xx2>=w||yy2>=h)continue;
+      sum+=ae[yy2*w+xx2];c++;
+    }
+    af[y*w+x]=ae[y*w+x]*0.5+(sum/c)*0.5;
+  }
+  for(i=0;i<n;i++){
+    var a=af[i];
+    /* soft curve: push faint fringe to 0, near-solid to 1 */
+    a=(a-P.curve)/(1-2*P.curve);a=a<0?0:(a>1?1:a);a=a*a*(3-2*a);
+    var j=i*4;
+    if(a<=0.003){rgba[j+3]=0;continue;}
+    if(bg&&a<0.98){
+      /* unmultiply: observed = fg*a + bg*(1-a)  =>  fg = (obs-bg*(1-a))/a */
+      for(var ch=0;ch<3;ch++){
+        var fg=(rgba[j+ch]-bg[ch]*(1-a))/Math.max(a,0.08);
+        fg=fg<0?0:(fg>255?255:fg);
+        rgba[j+ch]=Math.round(rgba[j+ch]*(1-P.decon)+fg*P.decon);
+      }
+    }
+    rgba[j+3]=Math.round(a*255);
+  }
+  return rgba;
+}
+async function refineBgBlob(blob,file,strength){
+  var img=await loadImage(new File([blob],"out.png",{type:blob.type||"image/png"}));
+  var w=img.naturalWidth,h=img.naturalHeight;
+  var c=makeCanvas(w,h),ctx=c.getContext("2d",{willReadFrequently:true});
+  ctx.drawImage(img,0,0);
+  var data=ctx.getImageData(0,0,w,h);
+  var orig=null;
+  try{
+    var oimg=await loadImage(file);
+    var oc=makeCanvas(w,h),octx=oc.getContext("2d",{willReadFrequently:true});
+    octx.drawImage(oimg,0,0,w,h);
+    orig=octx.getImageData(0,0,w,h).data;
+  }catch(e){orig=null;}
+  refineCutout(data.data,w,h,orig,strength);
+  ctx.putImageData(data,0,0);
+  var out=await canvasBlob(c,"image/png");
+  return {blob:out||blob,w:w,h:h};
+}
 var HF_BG_URL="https://vishal62023-bg-remove.hf.space/remove-bg";
 function initBg(root){
   var fileIn=$(".in-file",root),run=$(".in-run",root),box=$(".result-body",root);
@@ -230,8 +310,12 @@ function initBg(root){
       if(!resp.ok)throw new Error("AI server error ("+resp.status+"). Server busy/so raha ho sakta hai — 1 minute baad phir try karo.");
       var blob=await resp.blob();
       if(!blob.size||blob.type.indexOf("image")!==0)throw new Error("AI server ne image nahi bheji. Phir try karo.");
-      var img=await loadImage(new File([blob],"out.png",{type:blob.type}));
-      showResult(box,blob,"background-removed.png",img.naturalWidth,img.naturalHeight,"AI background removed ✓ Transparent PNG. Note: is tool me image processing ke liye Hugging Face server par jaati hai.",true);
+      box.innerHTML="<p>Background hat gaya — ab hair/edge cleanup ho raha hai…</p>";
+      var strength=($(".in-edge",root)||{}).value||"standard";
+      var refined;
+      try{refined=await refineBgBlob(blob,file,strength);}
+      catch(e){var img=await loadImage(new File([blob],"out.png",{type:blob.type}));refined={blob:blob,w:img.naturalWidth,h:img.naturalHeight};}
+      showResult(box,refined.blob,"background-removed.png",refined.w,refined.h,"AI background removed ✓ Transparent PNG, edge cleanup: "+strength+". Note: is tool me image processing ke liye Hugging Face server par jaati hai.",true);
     }catch(e){
       if(e.name==="AbortError")err(box,"AI server ne 4 minute me jawab nahi diya (server so raha hoga). Ek baar phir try karo — dusri baar fast hota hai.");
       else err(box,e.message);
@@ -298,5 +382,5 @@ if(typeof document!=="undefined")document.addEventListener("DOMContentLoaded",fu
   });
 });
 /* Exported for Node tests */
-if(typeof module!=="undefined"&&module.exports){module.exports={bmiValue:bmiValue,PRESETS:PRESETS};}
+if(typeof module!=="undefined"&&module.exports){module.exports={bmiValue:bmiValue,PRESETS:PRESETS,refineCutout:refineCutout};}
 })();
