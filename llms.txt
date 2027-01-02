@@ -149,3 +149,17 @@
 - [Privacy Policy](https://shctools.in/privacy-policy): How SHC Tools handles your data: calculator inputs stay in your browser, plus cookies, Google AdSense advertising, analytics and localStorag
 - [Terms of Use](https://shctools.in/terms): Terms of use for SHC Tools calculators and tools: results are estimates for general information only, not tax, legal, payroll or financial a
 - [How We Calculate](https://shctools.in/how-we-calculate): How SHC Tools calculates pay: official IRS, CRA, DOL and state sources, worked examples, update schedule, and why results are estimates, not
+
+## India Exam & Photo Tools
+
+- [SSC Photo & Signature Resizer](https://shctools.in/ssc-photo-signature-resizer): Resize SSC photo (413×531 px, 20–50 KB) and signature (709×236 px, 10–20 KB) free online for CGL, CHSL, MTS and GD forms. No upload, works on phone.
+- [UPSC Photo & Signature Resizer](https://shctools.in/upsc-photo-resizer): Resize UPSC photo (JPG 20–200 KB, file name photo) and triple signature (500×500 px, 20–100 KB) free online. No upload, works on phone.
+- [Photo & Signature Resizer for Exam Forms](https://shctools.in/photo-signature-resizer): Resize exam photo and signature to exact pixels and KB for SSC, UPSC, IBPS, Railway RRB, NEET and PAN forms. Free, no upload, phone friendly.
+- [Signature Resizer](https://shctools.in/signature-resizer): Resize signature to exact pixels and KB for online forms, with white-background cleanup for scanned signatures. Free, no upload.
+- [BMI Calculator](https://shctools.in/bmi-calculator): Free BMI calculator with WHO and Asia-Pacific/Indian cut-offs. Enter weight and height in kg/cm or lb/ft-in and see your category and healthy range.
+- [Resume Builder](https://shctools.in/resume-builder): Build a clean resume free online: fill the form, preview instantly, print or save as PDF. Draft auto-saves in your browser, nothing is uploaded.
+- [Image Enhancer](https://shctools.in/image-enhancer): Enhance a photo free online: brightness, contrast, saturation, sharpness and 2× upscale. Before/after preview, no upload.
+- [Background Remover](https://shctools.in/background-remover): Remove image background free online with AI and download a transparent PNG. Works for people, products and passport photos.
+- [SSC Photo and Signature Size Guide (2027)](https://shctools.in/blog/ssc-photo-and-signature-size-guide): SSC photo and signature size explained: live photo capture, signature 10–20 KB (709×236 px), scribe photo 20–50 KB, and how to resize correctly.
+- [Exam Photo Size in KB: SSC, UPSC, IBPS, RRB, NEET & PAN Compared](https://shctools.in/blog/exam-photo-size-in-kb-guide): Photo and signature size in KB and pixels for SSC, UPSC, IBPS, Railway RRB, NEET and PAN forms compared in one table, with free resizer links.
+- [India Exam & Photo Tools](https://shctools.in/india-exam-tools): Free India exam tools: SSC/UPSC photo & signature resizers, BMI calculator, resume builder, image enhancer and AI background remover. No sign-up.

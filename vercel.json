@@ -30,7 +30,7 @@
     },
     {
       "source": "/pan-service.html",
-      "destination": "/",
+      "destination": "/photo-signature-resizer",
       "permanent": true
     },
     {
@@ -40,22 +40,22 @@
     },
     {
       "source": "/image-background-remover.html",
-      "destination": "/all-tools",
+      "destination": "/background-remover",
       "permanent": true
     },
     {
       "source": "/resume-builder.html",
-      "destination": "/all-tools",
+      "destination": "/resume-builder",
       "permanent": true
     },
     {
       "source": "/image-enhancer.html",
-      "destination": "/image-compressor",
+      "destination": "/image-enhancer",
       "permanent": true
     },
     {
       "source": "/instant-image-enhancer.html",
-      "destination": "/image-compressor",
+      "destination": "/image-enhancer",
       "permanent": true
     },
     {
@@ -85,12 +85,12 @@
     },
     {
       "source": "/photo-signature-joiner.html",
-      "destination": "/image-resizer",
+      "destination": "/photo-signature-resizer",
       "permanent": true
     },
     {
       "source": "/photo-and-signature-joiner.html",
-      "destination": "/image-resizer",
+      "destination": "/photo-signature-resizer",
       "permanent": true
     },
     {
@@ -115,17 +115,17 @@
     },
     {
       "source": "/enhance.html",
-      "destination": "/image-compressor",
+      "destination": "/image-enhancer",
       "permanent": true
     },
     {
       "source": "/image-bg-remover.html",
-      "destination": "/all-tools",
+      "destination": "/background-remover",
       "permanent": true
     },
     {
       "source": "/photo-signature-merge.html",
-      "destination": "/image-resizer",
+      "destination": "/photo-signature-resizer",
       "permanent": true
     },
     {
@@ -160,7 +160,7 @@
     },
     {
       "source": "/pan-service",
-      "destination": "/",
+      "destination": "/photo-signature-resizer",
       "permanent": true
     },
     {
@@ -171,16 +171,6 @@
     {
       "source": "/image-background-remover",
       "destination": "/all-tools",
-      "permanent": true
-    },
-    {
-      "source": "/resume-builder",
-      "destination": "/all-tools",
-      "permanent": true
-    },
-    {
-      "source": "/image-enhancer",
-      "destination": "/image-compressor",
       "permanent": true
     },
     {
@@ -245,12 +235,12 @@
     },
     {
       "source": "/enhance",
-      "destination": "/image-compressor",
+      "destination": "/image-enhancer",
       "permanent": true
     },
     {
       "source": "/image-bg-remover",
-      "destination": "/all-tools",
+      "destination": "/background-remover",
       "permanent": true
     },
     {
@@ -279,23 +269,8 @@
       "permanent": true
     },
     {
-      "source": "/bmi-calculator",
-      "destination": "/all-tools",
-      "permanent": true
-    },
-    {
       "source": "/bmi-calculator.html",
-      "destination": "/all-tools",
-      "permanent": true
-    },
-    {
-      "source": "/ssc-photo-signature-resizer",
-      "destination": "/image-resizer",
-      "permanent": true
-    },
-    {
-      "source": "/upsc-photo-resizer",
-      "destination": "/image-resizer",
+      "destination": "/bmi-calculator",
       "permanent": true
     },
     {
@@ -320,7 +295,7 @@
     },
     {
       "source": "/bgremover",
-      "destination": "/all-tools",
+      "destination": "/background-remover",
       "permanent": true
     },
     {
@@ -331,6 +306,21 @@
     {
       "source": "/privacy_policy.html",
       "destination": "/privacy-policy",
+      "permanent": true
+    },
+    {
+      "source": "/bgremover.html",
+      "destination": "/background-remover",
+      "permanent": true
+    },
+    {
+      "source": "/ssc-photo-signature-resizer.html",
+      "destination": "/ssc-photo-signature-resizer",
+      "permanent": true
+    },
+    {
+      "source": "/upsc-photo-resizer.html",
+      "destination": "/upsc-photo-resizer",
       "permanent": true
     }
   ],
@@ -356,7 +346,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob:; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: https://vishal62023-bg-remove.hf.space; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
         }
       ]
     },
