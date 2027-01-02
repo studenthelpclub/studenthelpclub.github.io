@@ -1,18 +1,17 @@
-/* SHC Tools — cookie consent banner + Google Consent Mode v2 stub.
-   Lightweight, self-hosted, no external service.
+/* SHC Tools — cookie consent banner + Google Consent Mode v2 + Google tag.
+   Lightweight banner, self-hosted.
    Choice is stored in localStorage ("shc-cookie-consent"); the banner does
    not reappear after a choice. Reopen it any time via the footer's
    "Cookie settings" link or window.shcConsent.open().
 
-   ANALYTICS / ADS SETUP (owner): when you have a GA4 Measurement ID, paste
-   it into SHC_GA_ID below. gtag.js is then loaded ONLY after the visitor
-   accepts cookies. Also add the Google domains to the Content-Security-
-   Policy in vercel.json at that time (script-src https://www.googletagmanager.com,
-   connect-src https://www.google-analytics.com https://*.google-analytics.com
-   https://*.analytics.google.com). Until an ID is set, nothing external loads. */
+   GOOGLE TAG: container GTM-MWXHNDRZ loads on every public page AFTER
+   Consent Mode v2 defaults (all denied) are queued, so no analytics or
+   advertising cookies are set until the visitor accepts. Accept grants
+   analytics_storage only; ad_storage / ad_user_data / ad_personalization
+   stay denied (no ads yet). Reject keeps everything denied. */
 (function () {
   "use strict";
-  var SHC_GA_ID = ""; /* <-- paste GA4 Measurement ID (G-XXXXXXXXXX) here later */
+  var SHC_GTM_ID = "GTM-MWXHNDRZ";
   var KEY = "shc-cookie-consent";
   var VERSION = 1;
 
@@ -42,28 +41,26 @@
     return null;
   }
 
-  var gaLoaded = false;
-  function maybeLoadAnalytics() {
-    if (!SHC_GA_ID || gaLoaded) return;
-    gaLoaded = true;
+  var tagLoaded = false;
+  function loadGoogleTag() {
+    if (tagLoaded) return;
+    tagLoaded = true;
     var s = document.createElement("script");
     s.async = true;
-    s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(SHC_GA_ID);
+    s.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(SHC_GTM_ID);
     document.head.appendChild(s);
     gtag("js", new Date());
-    gtag("config", SHC_GA_ID);
   }
 
   function applyConsent(choice) {
     var granted = choice === "accepted";
     gtag("consent", "update", {
-      ad_storage: granted ? "granted" : "denied",
-      ad_user_data: granted ? "granted" : "denied",
-      ad_personalization: granted ? "granted" : "denied",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
       analytics_storage: granted ? "granted" : "denied"
     });
     window.dataLayer.push({ event: "cookie_consent_update", cookie_consent: choice });
-    if (granted) maybeLoadAnalytics();
   }
 
   function saveChoice(choice) {
@@ -78,6 +75,9 @@
   /* Returning visitor: apply stored choice immediately, no banner. */
   var stored = readChoice();
   if (stored) applyConsent(stored.choice);
+  /* Load the Google tag with the consent state above already queued:
+     denied by default, analytics granted only for a stored Accept. */
+  loadGoogleTag();
 
   /* ---- banner UI ---- */
   var CSS =
