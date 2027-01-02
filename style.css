@@ -198,7 +198,7 @@ details[open]>*:not(summary){animation:fadeSlide .35s ease}
 .site-footer{color:#dcebf7;margin-top:64px;padding:44px 0 26px;position:relative;
   background:linear-gradient(160deg,var(--footer-bg) 0%,#0a3556 55%,#0b4a5e 100%)}
 .site-footer::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--accent),var(--brand3),var(--brand2))}
-.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:30px}
+.footer-grid{display:grid;grid-template-columns:1.7fr 1.1fr .9fr .8fr;gap:30px;align-items:start}
 .footer-brand{font-weight:850;color:#fff;font-size:1.1rem}
 .site-footer h2{font-size:1.05rem;color:#fff}
 .site-footer ul{list-style:none;padding:0;margin:0}
@@ -300,3 +300,10 @@ textarea{width:100%}
   background:var(--card);color:var(--ink);text-decoration:none;font-weight:700;font-size:.93rem;box-shadow:var(--shadow);transition:transform .18s,border-color .18s}
 .chip:hover{transform:translateY(-2px);border-color:var(--brand2);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.chip:hover{transform:none}}
+
+/* quick-link pills + transparent preview checkerboard */
+.quick-pills{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.quick-pills a{display:inline-flex;align-items:center;padding:9px 16px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--ink);font-weight:650;font-size:.95rem;text-decoration:none;transition:border-color .2s,transform .2s,box-shadow .2s}
+.quick-pills a:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--shadow)}
+.quick-pills a.pill-primary{background:linear-gradient(90deg,var(--brand),var(--brand3));color:#fff;border-color:transparent}
+.checker-img{background:repeating-conic-gradient(#cfd8e3 0% 25%,#ffffff 0% 50%) 0 0/20px 20px}
