@@ -77,10 +77,10 @@ function downloadLink(blob,name,label){
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.className="button";a.textContent=label||("Download "+name);
   return a;
 }
-function showResult(box,blob,name,w,h,note){
+function showResult(box,blob,name,w,h,note,checker){
   box.innerHTML="";
   var img=document.createElement("img");img.src=URL.createObjectURL(blob);img.alt="Preview of "+name;
-  img.style.maxWidth="260px";img.style.width="100%";img.style.border="1px solid var(--border,#ccc)";img.style.borderRadius="8px";img.style.background="#fff";
+  img.style.maxWidth="260px";img.style.width="100%";img.style.border="1px solid var(--border,#ccc)";img.style.borderRadius="8px";if(checker){img.className="checker-img";}else{img.style.background="#fff";}
   var p=document.createElement("p");
   p.innerHTML="<strong>"+esc(name)+"</strong><br>"+w+" × "+h+" px · "+kb(blob.size)+(note?"<br>"+esc(note):"");
   box.appendChild(img);box.appendChild(p);box.appendChild(downloadLink(blob,name));
@@ -231,7 +231,7 @@ function initBg(root){
       var blob=await resp.blob();
       if(!blob.size||blob.type.indexOf("image")!==0)throw new Error("AI server ne image nahi bheji. Phir try karo.");
       var img=await loadImage(new File([blob],"out.png",{type:blob.type}));
-      showResult(box,blob,"background-removed.png",img.naturalWidth,img.naturalHeight,"AI background removed ✓ Transparent PNG. Note: is tool me image processing ke liye Hugging Face server par jaati hai.");
+      showResult(box,blob,"background-removed.png",img.naturalWidth,img.naturalHeight,"AI background removed ✓ Transparent PNG. Note: is tool me image processing ke liye Hugging Face server par jaati hai.",true);
     }catch(e){
       if(e.name==="AbortError")err(box,"AI server ne 4 minute me jawab nahi diya (server so raha hoga). Ek baar phir try karo — dusri baar fast hota hai.");
       else err(box,e.message);
